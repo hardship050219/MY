@@ -5,9 +5,9 @@ using CurveCollect.APP.Views.Curves.Model;
 
 namespace CurveCollect.APP.Views.Curves;
 
-public partial class FourHeadViewModel : ViewModelBase,IHeadViewModel
+public partial class MainPageViewModel : ViewModelBase,IHeadViewModel
 {
-	public FourHeadViewModel()
+	public MainPageViewModel()
     {
 		InitPlot();
 	}

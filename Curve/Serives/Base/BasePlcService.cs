@@ -45,6 +45,11 @@ namespace CurveCollect.APP.Serives.Base;
 		
 		while (cts.IsCancellationRequested == false)
 		{
+			if (_resistanceCollectionService.IsInitialized==false)
+			{
+				_resistanceCollectionService.Initialize();
+			}
+		
 			if (IsConnected == false)
 			{
 				IsConnected = Plc.ConnectServer().IsSuccess;

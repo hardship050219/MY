@@ -126,7 +126,7 @@
 			<DependentUpon>ServiceMangerPage.axaml</DependentUpon>
 			<SubType>Code</SubType>
 		</Compile>
-		<Compile Update="Views\Curves\FourHeadMainPage.axaml.cs">
+		<Compile Update="Views\Curves\MainPage.axaml.cs">
 		  <DependentUpon>FourHeadMainPage.axaml</DependentUpon>
 		  <SubType>Code</SubType>
 		</Compile>

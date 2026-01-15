@@ -18,7 +18,7 @@ public partial class CurveMainPageViewModel : ViewModelBase
 {
 	#region 注入服务
 	[ObservableProperty]
-	private FourHeadViewModel _fourHeadView;
+	private MainPageViewModel mainPageView;
 	#endregion
 	private readonly AppLogger _logger;
 	
@@ -26,14 +26,14 @@ public partial class CurveMainPageViewModel : ViewModelBase
 	public CurveMainPageViewModel(
 		[Inject(Name = "CurveMainPageViewModel")]AppLogger logger,
 		CurveRecordViewModel curveRecordViewModel,
-		FourHeadViewModel fourHeadViewModel,
+		MainPageViewModel mainPageViewModel,
 		LogViewModel logViewModel,
 		SystemConfigViewModel systemConfigViewModel
 		)
 	{
 		_logger = logger;
 		LogViewModel = logViewModel;
-	    FourHeadView = fourHeadViewModel;
+	    MainPageView = mainPageViewModel;
         CurCurveRecordViewModel = curveRecordViewModel;
         SystemConfigViewModel = systemConfigViewModel;
         ShowMian();
@@ -50,7 +50,7 @@ public partial class CurveMainPageViewModel : ViewModelBase
 	[RelayCommand]
 	public void ShowMian()
 	{
-		CurMainViewModel = FourHeadView;
+		CurMainViewModel = MainPageView;
 	}
 	
     [RelayCommand]
@@ -108,7 +108,7 @@ public partial class CurveMainPageViewModel : ViewModelBase
 		    return vm switch
 		    {
 			    CurveRecordViewModel => CurCurveRecordViewModel,
-			    FourHeadViewModel    => FourHeadView,
+			    MainPageViewModel    => MainPageView,
 			    SystemConfig.SystemConfigViewModel => SystemConfigViewModel,
 			    Views.Curves.CustomCtrl.LogViewModel =>LogViewModel,
 		    };

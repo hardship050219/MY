@@ -5,10 +5,10 @@
              xmlns:curves1="clr-namespace:CurveCollect.APP.Views.Curves"
              x:CompileBindings="True"
              mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="400"
-             x:Class="CurveCollect.APP.Views.Curves.FourHeadMainPage"
-             x:DataType="curves1:FourHeadViewModel">
+             x:Class="CurveCollect.APP.Views.Curves.MainPage"
+             x:DataType="curves1:MainPageViewModel">
     <Design.DataContext>
-        <curves1:FourHeadViewModel />
+        <curves1:MainPageViewModel />
     </Design.DataContext>
     
     <Grid>

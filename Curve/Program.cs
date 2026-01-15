@@ -69,13 +69,12 @@ Global.CurSystemConfig = systemConfigModel;
 appConfig.PlcAddress=Global.CurSystemConfig.PlcIp;
 appConfig.PlcPort=Global.CurSystemConfig.PlcPort;
 #region Internal
-
 AddView<SplashWindow, SplashWindowViewModel>();
 AddView<MainWindow, MainWindowViewModel>();
 #endregion
 
 #region Curve曲线显示
-AddView<FourHeadMainPage, FourHeadViewModel>();
+AddView<MainPage, MainPageViewModel>();
 AddView<CurveMainPage, CurveMainPageViewModel>();
 AddView<CurveRecordQueryPage, CurveRecordViewModel>();
 AddView<SystemConfigPage, SystemConfigViewModel>();

@@ -2,9 +2,9 @@ using Avalonia.Controls;
 
 namespace CurveCollect.APP.Views.Curves;
 
-public partial class FourHeadMainPage : UserControl
+public partial class MainPage : UserControl
 {
-    public FourHeadMainPage()
+    public MainPage()
     {
         InitializeComponent();
     }
