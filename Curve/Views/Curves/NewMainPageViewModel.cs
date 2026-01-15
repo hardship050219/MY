@@ -1,0 +1,706 @@
+using System.Collections.ObjectModel;
+using Avalonia.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CurveCollect.APP.Models;
+using CurveCollect.APP.Serives;
+using ScottPlot;
+using ScottPlot.Avalonia;
+using ZC.IOC;
+
+namespace CurveCollect.APP.Views.Curves;
+
+/// <summary>
+/// 新主页视图模型
+/// 负责管理图表数据和统计信息的显示
+/// </summary>
+public partial class NewMainPageViewModel : ViewModelBase
+{
+	private readonly TestDataCollectionService _testDataService;
+	
+	// 图表对象 - 使用 ObservableProperty 以支持数据绑定
+	[ObservableProperty]
+	private AvaPlot resistanceMeasurementPlot = new();
+
+	[ObservableProperty]
+	private AvaPlot resistanceXBarPlot = new();
+
+	[ObservableProperty]
+	private AvaPlot resistanceRPlot = new();
+
+	[ObservableProperty]
+	private AvaPlot heightMeasurementPlot = new();
+
+	[ObservableProperty]
+	private AvaPlot heightXBarPlot = new();
+
+	[ObservableProperty]
+	private AvaPlot heightRPlot = new();
+
+	[ObservableProperty]
+	private AvaPlot differenceMeasurementPlot = new();
+
+	[ObservableProperty]
+	private AvaPlot differenceXBarPlot = new();
+
+	[ObservableProperty]
+	private AvaPlot differenceRPlot = new();
+
+	/// <summary>
+	/// 电阻测试数据（用于绘制测量值图）
+	/// </summary>
+	[ObservableProperty]
+	private ObservableCollection<TestData> resistanceTestData = new();
+
+	/// <summary>
+	/// 电阻XBar数据
+	/// </summary>
+	[ObservableProperty]
+	private ObservableCollection<SPCData> resistanceXBarData = new();
+
+	/// <summary>
+	/// 电阻R数据
+	/// </summary>
+	[ObservableProperty]
+	private ObservableCollection<SPCData> resistanceRData = new();
+
+	/// <summary>
+	/// 高度测试数据
+	/// </summary>
+	[ObservableProperty]
+	private ObservableCollection<TestData> heightTestData = new();
+
+	/// <summary>
+	/// 高度XBar数据
+	/// </summary>
+	[ObservableProperty]
+	private ObservableCollection<SPCData> heightXBarData = new();
+
+	/// <summary>
+	/// 高度R数据
+	/// </summary>
+	[ObservableProperty]
+	private ObservableCollection<SPCData> heightRData = new();
+
+	/// <summary>
+	/// 差值测试数据
+	/// </summary>
+	[ObservableProperty]
+	private ObservableCollection<TestData> differenceTestData = new();
+
+	/// <summary>
+	/// 差值XBar数据
+	/// </summary>
+	[ObservableProperty]
+	private ObservableCollection<SPCData> differenceXBarData = new();
+
+	/// <summary>
+	/// 差值R数据
+	/// </summary>
+	[ObservableProperty]
+	private ObservableCollection<SPCData> differenceRData = new();
+
+	/// <summary>
+	/// 电阻和高度的产品表格数据
+	/// </summary>
+	[ObservableProperty]
+	private ObservableCollection<TestData> resistanceHeightTableData = new();
+
+	/// <summary>
+	/// 差值的产品表格数据
+	/// </summary>
+	[ObservableProperty]
+	private ObservableCollection<TestData> differenceTableData = new();
+
+	/// <summary>
+	/// 统计信息
+	/// </summary>
+	[ObservableProperty]
+	private TestStatistics statistics = new();
+
+	/// <summary>
+	/// 电阻统计指标
+	/// </summary>
+	[ObservableProperty]
+	private ResistanceMetrics resistanceMetrics = new();
+
+	/// <summary>
+	/// 高度统计指标
+	/// </summary>
+	[ObservableProperty]
+	private HeightMetrics heightMetrics = new();
+
+	/// <summary>
+	/// 差值统计指标
+	/// </summary>
+	[ObservableProperty]
+	private DifferenceMetrics differenceMetrics = new();
+
+	public NewMainPageViewModel()
+	{
+		_testDataService = App.Core.IOC.Get<TestDataCollectionService>();
+		InitializePlots();
+		BindDataService();
+	}
+
+	/// <summary>
+	/// 初始化所有图表
+	/// </summary>
+	private void InitializePlots()
+	{
+		// 电阻图表
+		ResistanceMeasurementPlot = new AvaPlot { Width = 400, Height = 200 };
+		ResistanceXBarPlot = new AvaPlot { Width = 400, Height = 200 };
+		ResistanceRPlot = new AvaPlot { Width = 400, Height = 200 };
+
+		// 高度图表
+		HeightMeasurementPlot = new AvaPlot { Width = 400, Height = 200 };
+		HeightXBarPlot = new AvaPlot { Width = 400, Height = 200 };
+		HeightRPlot = new AvaPlot { Width = 400, Height = 200 };
+
+		// 差值图表
+		DifferenceMeasurementPlot = new AvaPlot { Width = 400, Height = 200 };
+		DifferenceXBarPlot = new AvaPlot { Width = 400, Height = 200 };
+		DifferenceRPlot = new AvaPlot { Width = 400, Height = 200 };
+
+		// 设置图表标题和标签
+		SetupPlotTitles();
+	}
+
+	/// <summary>
+	/// 设置图表标题
+	/// </summary>
+	private void SetupPlotTitles()
+	{
+		// 电阻测量值图
+		ResistanceMeasurementPlot.Plot.Title("电阻测量值图");
+		ResistanceMeasurementPlot.Plot.XLabel("产品计数");
+		ResistanceMeasurementPlot.Plot.YLabel("电阻值(MΩ)");
+
+		// 电阻XBar图
+		ResistanceXBarPlot.Plot.Title("电阻XBar图");
+		ResistanceXBarPlot.Plot.XLabel("样本组号");
+		ResistanceXBarPlot.Plot.YLabel("平均值(MΩ)");
+
+		// 电阻R图
+		ResistanceRPlot.Plot.Title("电阻R图");
+		ResistanceRPlot.Plot.XLabel("样本组号");
+		ResistanceRPlot.Plot.YLabel("极差(MΩ)");
+
+		// 高度测量值图
+		HeightMeasurementPlot.Plot.Title("高度测量值图");
+		HeightMeasurementPlot.Plot.XLabel("产品计数");
+		HeightMeasurementPlot.Plot.YLabel("高度值(mm)");
+
+		// 高度XBar图
+		HeightXBarPlot.Plot.Title("高度XBar图");
+		HeightXBarPlot.Plot.XLabel("样本组号");
+		HeightXBarPlot.Plot.YLabel("平均值(mm)");
+
+		// 高度R图
+		HeightRPlot.Plot.Title("高度R图");
+		HeightRPlot.Plot.XLabel("样本组号");
+		HeightRPlot.Plot.YLabel("极差(mm)");
+
+		// 差值测量值图
+		DifferenceMeasurementPlot.Plot.Title("差值测量值图");
+		DifferenceMeasurementPlot.Plot.XLabel("产品计数");
+		DifferenceMeasurementPlot.Plot.YLabel("差值(mm)");
+
+		// 差值XBar图
+		DifferenceXBarPlot.Plot.Title("差值XBar图");
+		DifferenceXBarPlot.Plot.XLabel("样本组号");
+		DifferenceXBarPlot.Plot.YLabel("平均值(mm)");
+
+		// 差值R图
+		DifferenceRPlot.Plot.Title("差值R图");
+		DifferenceRPlot.Plot.XLabel("样本组号");
+		DifferenceRPlot.Plot.YLabel("极差(mm)");
+	}
+
+	/// <summary>
+	/// 获取电阻测量值图
+	/// </summary>
+	public AvaPlot GetResistanceMeasurementPlot() => ResistanceMeasurementPlot;
+
+	/// <summary>
+	/// 获取电阻XBar图
+	/// </summary>
+	public AvaPlot GetResistanceXBarPlot() => ResistanceXBarPlot;
+
+	/// <summary>
+	/// 获取电阻R图
+	/// </summary>
+	public AvaPlot GetResistanceRPlot() => ResistanceRPlot;
+
+	/// <summary>
+	/// 获取高度测量值图
+	/// </summary>
+	public AvaPlot GetHeightMeasurementPlot() => HeightMeasurementPlot;
+
+	/// <summary>
+	/// 获取高度XBar图
+	/// </summary>
+	public AvaPlot GetHeightXBarPlot() => HeightXBarPlot;
+
+	/// <summary>
+	/// 获取高度R图
+	/// </summary>
+	public AvaPlot GetHeightRPlot() => HeightRPlot;
+
+	/// <summary>
+	/// 获取差值测量值图
+	/// </summary>
+	public AvaPlot GetDifferenceMeasurementPlot() => DifferenceMeasurementPlot;
+
+	/// <summary>
+	/// 获取差值XBar图
+	/// </summary>
+	public AvaPlot GetDifferenceXBarPlot() => DifferenceXBarPlot;
+
+	/// <summary>
+	/// 获取差值R图
+	/// </summary>
+	public AvaPlot GetDifferenceRPlot() => DifferenceRPlot;
+
+	public NewMainPageViewModel(
+		TestDataCollectionService testDataCollectionService)
+	{
+		_testDataService = testDataCollectionService;
+		InitializePlots();
+		BindDataService();
+	}
+
+	/// <summary>
+	/// 绑定数据服务
+	/// </summary>
+	private void BindDataService()
+	{
+		// 绑定测试数据
+		_testDataService.PropertyChanged += (s, e) =>
+		{
+			if (e.PropertyName == nameof(TestDataCollectionService.ResistanceTestData))
+			{
+				ResistanceTestData = _testDataService.ResistanceTestData;
+				UpdateResistanceMetrics();
+			}
+			else if (e.PropertyName == nameof(TestDataCollectionService.HeightTestData))
+			{
+				HeightTestData = _testDataService.HeightTestData;
+				UpdateHeightMetrics();
+			}
+			else if (e.PropertyName == nameof(TestDataCollectionService.DifferenceTestData))
+			{
+				DifferenceTestData = _testDataService.DifferenceTestData;
+				UpdateDifferenceMetrics();
+			}
+			else if (e.PropertyName == nameof(TestDataCollectionService.ResistanceSPCData))
+			{
+				ResistanceXBarData = _testDataService.ResistanceSPCData;
+				ResistanceRData = _testDataService.ResistanceSPCData;
+			}
+			else if (e.PropertyName == nameof(TestDataCollectionService.HeightSPCData))
+			{
+				HeightXBarData = _testDataService.HeightSPCData;
+				HeightRData = _testDataService.HeightSPCData;
+			}
+			else if (e.PropertyName == nameof(TestDataCollectionService.DifferenceSPCData))
+			{
+				DifferenceXBarData = _testDataService.DifferenceSPCData;
+				DifferenceRData = _testDataService.DifferenceSPCData;
+			}
+			else if (e.PropertyName == nameof(TestDataCollectionService.Statistics))
+			{
+				Statistics = _testDataService.Statistics;
+			}
+			else if (e.PropertyName == nameof(TestDataCollectionService.AllTestData))
+			{
+				// 更新表格数据
+				ResistanceHeightTableData = new ObservableCollection<TestData>(
+					_testDataService.AllTestData.Where(x => x.ResistanceResult > 0 || x.HeightResult > 0)
+				);
+				DifferenceTableData = new ObservableCollection<TestData>(
+					_testDataService.AllTestData.Where(x => x.DifferenceResult > 0)
+				);
+			}
+		};
+
+		// 初始化数据
+		ResistanceTestData = _testDataService.ResistanceTestData;
+		HeightTestData = _testDataService.HeightTestData;
+		DifferenceTestData = _testDataService.DifferenceTestData;
+		ResistanceXBarData = _testDataService.ResistanceSPCData;
+		ResistanceRData = _testDataService.ResistanceSPCData;
+		HeightXBarData = _testDataService.HeightSPCData;
+		HeightRData = _testDataService.HeightSPCData;
+		DifferenceXBarData = _testDataService.DifferenceSPCData;
+		DifferenceRData = _testDataService.DifferenceSPCData;
+		Statistics = _testDataService.Statistics;
+	}
+
+	/// <summary>
+	/// 更新电阻指标
+	/// </summary>
+	private void UpdateResistanceMetrics()
+	{
+		ResistanceMetrics = new ResistanceMetrics
+		{
+			Average = Statistics.ResistanceAverage,
+			Min = Statistics.ResistanceMin,
+			Max = Statistics.ResistanceMax,
+			StdDev = Statistics.ResistanceStdDev,
+			OKCount = Statistics.ResistanceOKCount,
+			NGCount = Statistics.ResistanceNGCount,
+			OKRate = Statistics.ResistanceOKCount + Statistics.ResistanceNGCount > 0 
+				? (Statistics.ResistanceOKCount * 100.0 / (Statistics.ResistanceOKCount + Statistics.ResistanceNGCount)) 
+				: 0
+		};
+
+		// 更新图表
+		UpdateResistancePlots();
+	}
+
+	/// <summary>
+	/// 更新高度指标
+	/// </summary>
+	private void UpdateHeightMetrics()
+	{
+		HeightMetrics = new HeightMetrics
+		{
+			Average = Statistics.HeightAverage,
+			Min = Statistics.HeightMin,
+			Max = Statistics.HeightMax,
+			StdDev = Statistics.HeightStdDev,
+			OKCount = Statistics.HeightOKCount,
+			NGCount = Statistics.HeightNGCount,
+			OKRate = Statistics.HeightOKCount + Statistics.HeightNGCount > 0 
+				? (Statistics.HeightOKCount * 100.0 / (Statistics.HeightOKCount + Statistics.HeightNGCount)) 
+				: 0
+		};
+
+		// 更新图表
+		UpdateHeightPlots();
+	}
+
+	/// <summary>
+	/// 更新差值指标
+	/// </summary>
+	private void UpdateDifferenceMetrics()
+	{
+		DifferenceMetrics = new DifferenceMetrics
+		{
+			Average = Statistics.DifferenceAverage,
+			Min = Statistics.DifferenceMin,
+			Max = Statistics.DifferenceMax,
+			StdDev = Statistics.DifferenceStdDev,
+			OKCount = Statistics.DifferenceOKCount,
+			NGCount = Statistics.DifferenceNGCount,
+			OKRate = Statistics.DifferenceOKCount + Statistics.DifferenceNGCount > 0 
+				? (Statistics.DifferenceOKCount * 100.0 / (Statistics.DifferenceOKCount + Statistics.DifferenceNGCount)) 
+				: 0
+		};
+
+		// 更新图表
+		UpdateDifferencePlots();
+	}
+
+	/// <summary>
+	/// 更新电阻图表
+	/// </summary>
+	private void UpdateResistancePlots()
+	{
+		Dispatcher.UIThread.Post(() =>
+		{
+			// 清空图表
+			ResistanceMeasurementPlot.Plot.Clear();
+			ResistanceXBarPlot.Plot.Clear();
+			ResistanceRPlot.Plot.Clear();
+
+			if (ResistanceTestData.Count == 0)
+			{
+				ResistanceMeasurementPlot.Refresh();
+				ResistanceXBarPlot.Refresh();
+				ResistanceRPlot.Refresh();
+				return;
+			}
+
+			// 绘制测量值图
+			var resistanceValues = ResistanceTestData.Select((x, i) => new { Index = i + 1, Value = x.ResistanceValue }).ToList();
+			var xs = resistanceValues.Select(x => (double)x.Index).ToArray();
+			var ys = resistanceValues.Select(x => x.Value).ToArray();
+			ResistanceMeasurementPlot.Plot.Add.Scatter(xs, ys);
+
+			// 绘制XBar图
+			if (ResistanceXBarData.Count > 0)
+			{
+				var xbarXs = ResistanceXBarData.Select(x => (double)x.SampleGroupNumber).ToArray();
+				var xbarYs = ResistanceXBarData.Select(x => x.XBar).ToArray();
+				ResistanceXBarPlot.Plot.Add.Scatter(xbarXs, xbarYs);
+
+				// 添加中心线
+				if (xbarYs.Length > 0)
+				{
+					double avg = xbarYs.Average();
+					ResistanceXBarPlot.Plot.Add.HorizontalLine(avg, color: ScottPlot.Color.FromHex("#FF0000"));
+				}
+			}
+
+			// 绘制R图
+			if (ResistanceRData.Count > 0)
+			{
+				var rXs = ResistanceRData.Select(x => (double)x.SampleGroupNumber).ToArray();
+				var rYs = ResistanceRData.Select(x => x.Range).ToArray();
+				ResistanceRPlot.Plot.Add.Scatter(rXs, rYs);
+				//ResistanceRPlot.Plot.Add.Line(rXs, rYs);
+
+				// 添加中心线
+				if (rYs.Length > 0)
+				{
+					double avg = rYs.Average();
+					ResistanceRPlot.Plot.Add.HorizontalLine(avg, color: ScottPlot.Color.FromHex("#FF0000"));
+				}
+			}
+
+			ResistanceMeasurementPlot.Refresh();
+			ResistanceXBarPlot.Refresh();
+			ResistanceRPlot.Refresh();
+		});
+	}
+
+	/// <summary>
+	/// 更新高度图表
+	/// </summary>
+	private void UpdateHeightPlots()
+	{
+		Dispatcher.UIThread.Post(() =>
+		{
+			// 清空图表
+			HeightMeasurementPlot.Plot.Clear();
+			HeightXBarPlot.Plot.Clear();
+			HeightRPlot.Plot.Clear();
+
+			if (HeightTestData.Count == 0)
+			{
+				HeightMeasurementPlot.Refresh();
+				HeightXBarPlot.Refresh();
+				HeightRPlot.Refresh();
+				return;
+			}
+
+			// 绘制测量值图
+			var heightValues = HeightTestData.Select((x, i) => new { Index = i + 1, Value = x.HeightValue }).ToList();
+			var xs = heightValues.Select(x => (double)x.Index).ToArray();
+			var ys = heightValues.Select(x => x.Value).ToArray();
+			HeightMeasurementPlot.Plot.Add.Scatter(xs, ys);
+			//HeightMeasurementPlot.Plot.Add.Line(xs, ys);
+
+			// 绘制XBar图
+			if (HeightXBarData.Count > 0)
+			{
+				var xbarXs = HeightXBarData.Select(x => (double)x.SampleGroupNumber).ToArray();
+				var xbarYs = HeightXBarData.Select(x => x.XBar).ToArray();
+				HeightXBarPlot.Plot.Add.Scatter(xbarXs, xbarYs);
+				//HeightXBarPlot.Plot.Add.Line(xbarXs, xbarYs);
+
+				// 添加中心线
+				if (xbarYs.Length > 0)
+				{
+					double avg = xbarYs.Average();
+					HeightXBarPlot.Plot.Add.HorizontalLine(avg, color: ScottPlot.Color.FromHex("#FF0000"));
+				}
+			}
+
+			// 绘制R图
+			if (HeightRData.Count > 0)
+			{
+				var rXs = HeightRData.Select(x => (double)x.SampleGroupNumber).ToArray();
+				var rYs = HeightRData.Select(x => x.Range).ToArray();
+				HeightRPlot.Plot.Add.Scatter(rXs, rYs);
+				//HeightRPlot.Plot.Add.Line(rXs, rYs);
+
+				// 添加中心线
+				if (rYs.Length > 0)
+				{
+					double avg = rYs.Average();
+					HeightRPlot.Plot.Add.HorizontalLine(avg, color: ScottPlot.Color.FromHex("#FF0000"));
+				}
+			}
+
+			HeightMeasurementPlot.Refresh();
+			HeightXBarPlot.Refresh();
+			HeightRPlot.Refresh();
+		});
+	}
+
+	/// <summary>
+	/// 更新差值图表
+	/// </summary>
+	private void UpdateDifferencePlots()
+	{
+		Dispatcher.UIThread.Post(() =>
+		{
+			// 清空图表
+			DifferenceMeasurementPlot.Plot.Clear();
+			DifferenceXBarPlot.Plot.Clear();
+			DifferenceRPlot.Plot.Clear();
+
+			if (DifferenceTestData.Count == 0)
+			{
+				DifferenceMeasurementPlot.Refresh();
+				DifferenceXBarPlot.Refresh();
+				DifferenceRPlot.Refresh();
+				return;
+			}
+
+			// 绘制测量值图
+			var diffValues = DifferenceTestData.Select((x, i) => new { Index = i + 1, Value = x.DifferenceValue }).ToList();
+			var xs = diffValues.Select(x => (double)x.Index).ToArray();
+			var ys = diffValues.Select(x => x.Value).ToArray();
+			DifferenceMeasurementPlot.Plot.Add.Scatter(xs, ys);
+			//DifferenceMeasurementPlot.Plot.Add.Line(xs, ys);
+
+			// 绘制XBar图
+			if (DifferenceXBarData.Count > 0)
+			{
+				var xbarXs = DifferenceXBarData.Select(x => (double)x.SampleGroupNumber).ToArray();
+				var xbarYs = DifferenceXBarData.Select(x => x.XBar).ToArray();
+				DifferenceXBarPlot.Plot.Add.Scatter(xbarXs, xbarYs);
+				//DifferenceXBarPlot.Plot.Add.Line(xbarXs, xbarYs);
+
+				// 添加中心线
+				if (xbarYs.Length > 0)
+				{
+					double avg = xbarYs.Average();
+					DifferenceXBarPlot.Plot.Add.HorizontalLine(avg, color: ScottPlot.Color.FromHex("#FF0000"));
+				}
+			}
+
+			// 绘制R图
+			if (DifferenceRData.Count > 0)
+			{
+				var rXs = DifferenceRData.Select(x => (double)x.SampleGroupNumber).ToArray();
+				var rYs = DifferenceRData.Select(x => x.Range).ToArray();
+				DifferenceRPlot.Plot.Add.Scatter(rXs, rYs);
+				//DifferenceRPlot.Plot.Add.Line(rXs, rYs);
+
+				// 添加中心线
+				if (rYs.Length > 0)
+				{
+					double avg = rYs.Average();
+					DifferenceRPlot.Plot.Add.HorizontalLine(avg, color: ScottPlot.Color.FromHex("#FF0000"));
+				}
+			}
+
+			DifferenceMeasurementPlot.Refresh();
+			DifferenceXBarPlot.Refresh();
+			DifferenceRPlot.Refresh();
+		});
+	}
+
+	/// <summary>
+	/// 添加测试数据
+	/// </summary>
+	public void AddTestData(TestData data)
+	{
+		_testDataService.AddTestData(data);
+	}
+
+	/// <summary>
+	/// 清空所有数据
+	/// </summary>
+	public void ClearAllData()
+	{
+		_testDataService.ClearAllData();
+		ResistanceTestData.Clear();
+		HeightTestData.Clear();
+		DifferenceTestData.Clear();
+		ResistanceXBarData.Clear();
+		ResistanceRData.Clear();
+		HeightXBarData.Clear();
+		HeightRData.Clear();
+		DifferenceXBarData.Clear();
+		DifferenceRData.Clear();
+		ResistanceHeightTableData.Clear();
+		DifferenceTableData.Clear();
+	}
+}
+
+/// <summary>
+/// 电阻统计指标
+/// </summary>
+public partial class ResistanceMetrics : ObservableObject
+{
+	[ObservableProperty]
+	private double average;
+
+	[ObservableProperty]
+	private double min;
+
+	[ObservableProperty]
+	private double max;
+
+	[ObservableProperty]
+	private double stdDev;
+
+	[ObservableProperty]
+	private int oKCount;
+
+	[ObservableProperty]
+	private int nGCount;
+
+	[ObservableProperty]
+	private double oKRate;
+}
+
+/// <summary>
+/// 高度统计指标
+/// </summary>
+public partial class HeightMetrics : ObservableObject
+{
+	[ObservableProperty]
+	private double average;
+
+	[ObservableProperty]
+	private double min;
+
+	[ObservableProperty]
+	private double max;
+
+	[ObservableProperty]
+	private double stdDev;
+
+	[ObservableProperty]
+	private int oKCount;
+
+	[ObservableProperty]
+	private int nGCount;
+
+	[ObservableProperty]
+	private double oKRate;
+}
+
+/// <summary>
+/// 差值统计指标
+/// </summary>
+public partial class DifferenceMetrics : ObservableObject
+{
+	[ObservableProperty]
+	private double average;
+
+	[ObservableProperty]
+	private double min;
+
+	[ObservableProperty]
+	private double max;
+
+	[ObservableProperty]
+	private double stdDev;
+
+	[ObservableProperty]
+	private int oKCount;
+
+	[ObservableProperty]
+	private int nGCount;
+
+	[ObservableProperty]
+	private double oKRate;
+}

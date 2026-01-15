@@ -149,6 +149,9 @@
 		<Compile Update="Views\Controls\PaginationControl.axaml.cs">
 		  <DependentUpon>PaginationControl.axaml</DependentUpon>
 		</Compile>
+		<Compile Update="Views\Curves\NewMainPage.axaml.cs">
+		  <DependentUpon>NewMainPage.axaml</DependentUpon>
+		</Compile>
 	</ItemGroup>
 
 	<ItemGroup>

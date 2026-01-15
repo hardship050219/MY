@@ -74,7 +74,7 @@ AddView<MainWindow, MainWindowViewModel>();
 #endregion
 
 #region Curve曲线显示
-AddView<MainPage, MainPageViewModel>();
+AddView<NewMainPage, NewMainPageViewModel>();
 AddView<CurveMainPage, CurveMainPageViewModel>();
 AddView<CurveRecordQueryPage, CurveRecordViewModel>();
 AddView<SystemConfigPage, SystemConfigViewModel>();
@@ -100,6 +100,9 @@ app.IOC.AddSingleton<AppService>();
 app.IOC.AddSingleton<FormulaService<Formula>>();
 
 app.IOC.AddSingleton<ProductService>();
+
+// 注册测试数据采集服务
+app.IOC.AddSingleton<TestDataCollectionService>();
 
 // 注册串口通讯服务
 // 电阻采集串口配置

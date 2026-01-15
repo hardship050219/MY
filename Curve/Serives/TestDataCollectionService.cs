@@ -1,0 +1,355 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CurveCollect.APP.Models;
+using INET.Tools;
+using ZC;
+using ZC.IOC;
+
+namespace CurveCollect.APP.Serives;
+
+/// <summary>
+/// 测试数据采集服务
+/// 负责收集、存储和统计测试数据
+/// </summary>
+public partial class TestDataCollectionService : ObservableObject
+{
+	private readonly AppLogger? _logger;
+	private int _productCounter = 0;
+	private const int SPC_SAMPLE_SIZE = 5; // SPC样本大小
+
+	/// <summary>
+	/// 所有测试数据
+	/// </summary>
+	[ObservableProperty]
+	private ObservableCollection<TestData> allTestData = new();
+
+	/// <summary>
+	/// 电阻测试数据
+	/// </summary>
+	[ObservableProperty]
+	private ObservableCollection<TestData> resistanceTestData = new();
+
+	/// <summary>
+	/// 高度测试数据
+	/// </summary>
+	[ObservableProperty]
+	private ObservableCollection<TestData> heightTestData = new();
+
+	/// <summary>
+	/// 差值测试数据
+	/// </summary>
+	[ObservableProperty]
+	private ObservableCollection<TestData> differenceTestData = new();
+
+	/// <summary>
+	/// 电阻SPC数据
+	/// </summary>
+	[ObservableProperty]
+	private ObservableCollection<SPCData> resistanceSPCData = new();
+
+	/// <summary>
+	/// 高度SPC数据
+	/// </summary>
+	[ObservableProperty]
+	private ObservableCollection<SPCData> heightSPCData = new();
+
+	/// <summary>
+	/// 差值SPC数据
+	/// </summary>
+	[ObservableProperty]
+	private ObservableCollection<SPCData> differenceSPCData = new();
+
+	/// <summary>
+	/// 统计信息
+	/// </summary>
+	[ObservableProperty]
+	private TestStatistics statistics = new();
+
+	public TestDataCollectionService(
+		[Inject(Name = "TestDataCollectionService")]AppLogger? logger = null)
+	{
+		_logger = logger;
+	}
+
+	/// <summary>
+	/// 添加新的测试数据
+	/// </summary>
+	public void AddTestData(TestData data)
+	{
+		try
+		{
+			_productCounter++;
+			data.ProductNumber = _productCounter;
+			data.TestTime = DateTime.Now;
+
+			AllTestData.Add(data);
+			
+			// 按类型分类
+			if (data.ResistanceResult > 0)
+				ResistanceTestData.Add(data);
+			
+			if (data.HeightResult > 0)
+				HeightTestData.Add(data);
+			
+			if (data.DifferenceResult > 0)
+				DifferenceTestData.Add(data);
+
+			// 更新统计信息
+			UpdateStatistics();
+
+			// 更新SPC数据
+			UpdateSPCData();
+
+			_logger?.Info($"添加测试数据: 产品#{_productCounter}, 电阻={data.ResistanceValue:F2}MΩ, 高度={data.HeightValue:F2}mm, 差值={data.DifferenceValue:F2}mm");
+		}
+		catch (Exception ex)
+		{
+			_logger?.Error($"添加测试数据失败: {ex.Message}");
+		}
+	}
+
+	/// <summary>
+	/// 更新统计信息
+	/// </summary>
+	private void UpdateStatistics()
+	{
+		if (AllTestData.Count == 0)
+			return;
+
+		var stats = new TestStatistics();
+
+		// 电阻统计
+		if (ResistanceTestData.Count > 0)
+		{
+			var resistanceValues = ResistanceTestData.Select(x => x.ResistanceValue).ToList();
+			stats.ResistanceAverage = resistanceValues.Average();
+			stats.ResistanceMin = resistanceValues.Min();
+			stats.ResistanceMax = resistanceValues.Max();
+			stats.ResistanceStdDev = CalculateStdDev(resistanceValues);
+			stats.ResistanceOKCount = ResistanceTestData.Count(x => x.ResistanceResult == 1);
+			stats.ResistanceNGCount = ResistanceTestData.Count(x => x.ResistanceResult == 2);
+		}
+
+		// 高度统计
+		if (HeightTestData.Count > 0)
+		{
+			var heightValues = HeightTestData.Select(x => x.HeightValue).ToList();
+			stats.HeightAverage = heightValues.Average();
+			stats.HeightMin = heightValues.Min();
+			stats.HeightMax = heightValues.Max();
+			stats.HeightStdDev = CalculateStdDev(heightValues);
+			stats.HeightOKCount = HeightTestData.Count(x => x.HeightResult == 1);
+			stats.HeightNGCount = HeightTestData.Count(x => x.HeightResult == 2);
+		}
+
+		// 差值统计
+		if (DifferenceTestData.Count > 0)
+		{
+			var diffValues = DifferenceTestData.Select(x => x.DifferenceValue).ToList();
+			stats.DifferenceAverage = diffValues.Average();
+			stats.DifferenceMin = diffValues.Min();
+			stats.DifferenceMax = diffValues.Max();
+			stats.DifferenceStdDev = CalculateStdDev(diffValues);
+			stats.DifferenceOKCount = DifferenceTestData.Count(x => x.DifferenceResult == 1);
+			stats.DifferenceNGCount = DifferenceTestData.Count(x => x.DifferenceResult == 2);
+		}
+
+		// 总体统计
+		stats.TotalCount = AllTestData.Count;
+		stats.OKCount = AllTestData.Count(x => x.OverallResult == 1);
+		stats.NGCount = AllTestData.Count(x => x.OverallResult == 2);
+		stats.OKRate = stats.TotalCount > 0 ? (stats.OKCount * 100.0 / stats.TotalCount) : 0;
+
+		Statistics = stats;
+	}
+
+	/// <summary>
+	/// 更新SPC数据
+	/// </summary>
+	private void UpdateSPCData()
+	{
+		// 电阻SPC数据
+		ResistanceSPCData.Clear();
+		GenerateSPCData(ResistanceTestData.Select(x => x.ResistanceValue).ToList(), ResistanceSPCData);
+
+		// 高度SPC数据
+		HeightSPCData.Clear();
+		GenerateSPCData(HeightTestData.Select(x => x.HeightValue).ToList(), HeightSPCData);
+
+		// 差值SPC数据
+		DifferenceSPCData.Clear();
+		GenerateSPCData(DifferenceTestData.Select(x => x.DifferenceValue).ToList(), DifferenceSPCData);
+	}
+
+	/// <summary>
+	/// 生成SPC数据
+	/// </summary>
+	private void GenerateSPCData(List<double> values, ObservableCollection<SPCData> spcDataCollection)
+	{
+		if (values.Count == 0)
+			return;
+
+		// 按样本大小分组
+		for (int i = 0; i < values.Count; i += SPC_SAMPLE_SIZE)
+		{
+			var sampleGroup = values.Skip(i).Take(SPC_SAMPLE_SIZE).ToList();
+			
+			if (sampleGroup.Count == 0)
+				continue;
+
+			var spcData = new SPCData
+			{
+				SampleGroupNumber = (i / SPC_SAMPLE_SIZE) + 1,
+				Samples = sampleGroup,
+				XBar = sampleGroup.Average(),
+				Range = sampleGroup.Max() - sampleGroup.Min()
+			};
+
+			spcDataCollection.Add(spcData);
+		}
+	}
+
+	/// <summary>
+	/// 计算标准差
+	/// </summary>
+	private double CalculateStdDev(List<double> values)
+	{
+		if (values.Count < 2)
+			return 0;
+
+		double average = values.Average();
+		double sumOfSquares = values.Sum(x => Math.Pow(x - average, 2));
+		return Math.Sqrt(sumOfSquares / (values.Count - 1));
+	}
+
+	/// <summary>
+	/// 清空所有数据
+	/// </summary>
+	public void ClearAllData()
+	{
+		AllTestData.Clear();
+		ResistanceTestData.Clear();
+		HeightTestData.Clear();
+		DifferenceTestData.Clear();
+		ResistanceSPCData.Clear();
+		HeightSPCData.Clear();
+		DifferenceSPCData.Clear();
+		_productCounter = 0;
+		Statistics = new TestStatistics();
+		_logger?.Info("已清空所有测试数据");
+	}
+
+	/// <summary>
+	/// 导出数据到CSV
+	/// </summary>
+	public Result ExportToCSV(string filePath)
+	{
+		try
+		{
+			using (var writer = new StreamWriter(filePath))
+			{
+				// 写入标题
+				writer.WriteLine("产品序号,产品型号,电阻(MΩ),高度(mm),差值(mm),电阻结果,高度结果,差值结果,总体结果,测试时间");
+
+				// 写入数据
+				foreach (var data in AllTestData)
+				{
+					writer.WriteLine($"{data.ProductNumber},{data.ProductModel},{data.ResistanceValue:F4}," +
+						$"{data.HeightValue:F4},{data.DifferenceValue:F4}," +
+						$"{GetResultText(data.ResistanceResult)},{GetResultText(data.HeightResult)}," +
+						$"{GetResultText(data.DifferenceResult)},{data.ResultText},{data.TestTime:yyyy-MM-dd HH:mm:ss}");
+				}
+			}
+
+			_logger?.Info($"数据已导出到: {filePath}");
+			return Result.OK;
+		}
+		catch (Exception ex)
+		{
+			_logger?.Error($"导出数据失败: {ex.Message}");
+			return Result.Err($"导出失败: {ex.Message}");
+		}
+	}
+
+	private string GetResultText(short result) => result switch
+	{
+		1 => "OK",
+		2 => "NG",
+		_ => "未测试"
+	};
+}
+
+/// <summary>
+/// 测试统计信息
+/// </summary>
+public partial class TestStatistics : ObservableObject
+{
+	[ObservableProperty]
+	private int totalCount;
+
+	[ObservableProperty]
+	private int oKCount;
+
+	[ObservableProperty]
+	private int nGCount;
+
+	[ObservableProperty]
+	private double oKRate;
+
+	// 电阻统计
+	[ObservableProperty]
+	private double resistanceAverage;
+
+	[ObservableProperty]
+	private double resistanceMin;
+
+	[ObservableProperty]
+	private double resistanceMax;
+
+	[ObservableProperty]
+	private double resistanceStdDev;
+
+	[ObservableProperty]
+	private int resistanceOKCount;
+
+	[ObservableProperty]
+	private int resistanceNGCount;
+
+	// 高度统计
+	[ObservableProperty]
+	private double heightAverage;
+
+	[ObservableProperty]
+	private double heightMin;
+
+	[ObservableProperty]
+	private double heightMax;
+
+	[ObservableProperty]
+	private double heightStdDev;
+
+	[ObservableProperty]
+	private int heightOKCount;
+
+	[ObservableProperty]
+	private int heightNGCount;
+
+	// 差值统计
+	[ObservableProperty]
+	private double differenceAverage;
+
+	[ObservableProperty]
+	private double differenceMin;
+
+	[ObservableProperty]
+	private double differenceMax;
+
+	[ObservableProperty]
+	private double differenceStdDev;
+
+	[ObservableProperty]
+	private int differenceOKCount;
+
+	[ObservableProperty]
+	private int differenceNGCount;
+}

@@ -18,7 +18,7 @@ public partial class CurveMainPageViewModel : ViewModelBase
 {
 	#region 注入服务
 	[ObservableProperty]
-	private MainPageViewModel mainPageView;
+	private NewMainPageViewModel mainPageView;
 	#endregion
 	private readonly AppLogger _logger;
 	
@@ -26,7 +26,7 @@ public partial class CurveMainPageViewModel : ViewModelBase
 	public CurveMainPageViewModel(
 		[Inject(Name = "CurveMainPageViewModel")]AppLogger logger,
 		CurveRecordViewModel curveRecordViewModel,
-		MainPageViewModel mainPageViewModel,
+		NewMainPageViewModel mainPageViewModel,
 		LogViewModel logViewModel,
 		SystemConfigViewModel systemConfigViewModel
 		)
@@ -108,7 +108,7 @@ public partial class CurveMainPageViewModel : ViewModelBase
 		    return vm switch
 		    {
 			    CurveRecordViewModel => CurCurveRecordViewModel,
-			    MainPageViewModel    => MainPageView,
+			    NewMainPageViewModel=> MainPageView,
 			    SystemConfig.SystemConfigViewModel => SystemConfigViewModel,
 			    Views.Curves.CustomCtrl.LogViewModel =>LogViewModel,
 		    };
