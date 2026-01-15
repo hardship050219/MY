@@ -1,0 +1,92 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:iconPacks="https://github.com/MahApps/IconPacks.Avalonia"
+             xmlns:curves1="clr-namespace:CurveCollect.APP.Views"
+             xmlns:cus="clr-namespace:CurveCollect.APP.Views.Curves.CustomCtrl"
+             xmlns:mainCurveView="clr-namespace:CurveCollect.APP.Views.MainCurveView"
+             CornerRadius="5"
+             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="400"
+             x:CompileBindings="True"
+             x:Class="CurveCollect.APP.Views.CurveMainPage"
+             x:DataType="mainCurveView:CurveMainPageViewModel">
+
+	<Design.DataContext>
+		<mainCurveView:CurveMainPageViewModel />
+	</Design.DataContext>
+	<Grid>
+		<Grid.ColumnDefinitions>
+			<ColumnDefinition Width="*" />
+			<ColumnDefinition Width="{Binding RightPanelWidth}" />
+		</Grid.ColumnDefinitions>
+
+		<Grid.RowDefinitions>
+			<RowDefinition Height="50"></RowDefinition>
+			<RowDefinition Height="*"></RowDefinition>
+			<RowDefinition Height="40"></RowDefinition>
+		</Grid.RowDefinitions>
+		<Border Grid.ColumnSpan="2" Height="50" Background="WhiteSmoke">
+			<TextBlock Text="{Binding Title}"
+			           VerticalAlignment="Center"
+			           HorizontalAlignment="Center"
+			           FontSize="22"
+			           FontWeight="SemiBold"
+			           Foreground="DodgerBlue"
+			           Margin="0" />
+		</Border>
+
+		<ContentControl Grid.Row="1" Grid.Column="0" Content="{Binding CurMainContent }" />
+		<ContentControl x:Name="RightContent" Grid.Row="1" Grid.Column="1" Grid.RowSpan="2" IsVisible="{Binding RightVisible}">
+			<Grid>
+				<Grid.RowDefinitions>
+					<RowDefinition Height="Auto" /> <!-- ModelSelector -->
+					<RowDefinition Height="Auto" /> <!-- InputSelectorControl -->
+					<RowDefinition Height="Auto" /> <!-- YieldCtrl -->
+					<RowDefinition Height="Auto" /> <!-- DeviceStateCtrl -->
+					<RowDefinition Height="Auto" />    <!-- LogCtrl（撑满剩余） -->
+				</Grid.RowDefinitions>
+			</Grid>
+		</ContentControl>
+		<Grid Row="2" Column="0">
+			<Panel.Background>
+				<LinearGradientBrush EndPoint="0.5,1" StartPoint="0.5,0">
+					<GradientStop Color="#FFD8E9F7" Offset="0.556" />
+					<GradientStop Color="#FFF6FAFD" Offset="1" />
+					<GradientStop Color="#FFF6FAFD" Offset="0.006" />
+				</LinearGradientBrush>
+			</Panel.Background>
+			<UniformGrid Columns="7" VerticalAlignment="Center" Height="50" Margin="0,0,0,0">
+				<Border>
+					<Button Padding="10"
+					        Command="{Binding ShowMianCommand }"
+					        Content="{iconPacks:PhosphorIcons ChartLineUp}" ToolTip.Tip="曲线主界面" Background="Transparent" />
+				</Border>
+				
+				<Border>
+					<Button
+						Padding="5"
+						Content="{iconPacks:PhosphorIcons Kind=MagnifyingGlass}" ToolTip.Tip="数据查询"
+						Command="{Binding ShowCurveRecordCommand }"
+						Background="Transparent" />
+				</Border>
+				
+				<Border>
+					<Button
+						Command="{Binding ShowSystemConfigCommand }"
+						Padding="5"
+						Content="{iconPacks:PhosphorIcons Kind=GearSix}" ToolTip.Tip="系统参数"
+						Background="Transparent" />
+				</Border>
+				<Border>
+					<Button
+						Command="{Binding ShowLogsCommand }"
+						Padding="5"
+						Content="{iconPacks:PhosphorIcons Kind=Log}" ToolTip.Tip="Log日志"
+						Background="Transparent" />
+				</Border>
+			</UniformGrid>
+			<Grid Background="#D3E6F6" VerticalAlignment="Bottom" />
+		</Grid>
+	</Grid>
+</UserControl>

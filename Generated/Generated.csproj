@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net8.0</TargetFramework>
+		<LangVersion>preview</LangVersion>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Folder Include="*"/>
+		<Folder Include="ZC.CodeGEN\ZC.CodeGEN.DataStructGenerator\"/>
+	</ItemGroup>
+
+	<ItemGroup>
+		<Compile Remove=".\**\*.cs"/>
+		<None Include=".\**\*.cs"/>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <PackageReference Include="Dock.Model.Mvvm" Version="11.3.0.2" />
+	</ItemGroup>
+
+</Project>

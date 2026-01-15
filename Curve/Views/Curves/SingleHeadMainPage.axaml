@@ -1,0 +1,79 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:model1="clr-namespace:CurveCollect.APP.Views.Curves.Model"
+             xmlns:curves="clr-namespace:CurveCollect.APP.Views.Curves"
+             x:CompileBindings="True"
+             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="400"
+             x:Class="CurveCollect.APP.Views.Curves.SingleHeadMainPage"
+             x:DataType="model1:SingleHeadViewModel">
+	<Design.DataContext>
+		<model1:SingleHeadViewModel />
+	</Design.DataContext>
+	
+	<UserControl.Styles>
+		<!-- 默认样式 -->
+		<Style Selector=" StackPanel.data-panel">
+			<Setter Property="Spacing" Value="10" />
+			<Setter Property="Margin" Value="20,0,0,0" />
+		</Style>
+		<Style Selector=" StackPanel.data-panel TextBlock.label-text">
+			<Setter Property="FontSize" Value="18" />
+		</Style>
+		<Style Selector=" StackPanel.data-panel TextBlock.value-text">
+			<Setter Property="FontSize" Value="20" />
+		</Style>
+	</UserControl.Styles>
+<Border Background="White"
+        BorderBrush="#D3D3D3"
+        BorderThickness="1"
+        CornerRadius="8"
+        Padding="0"
+        Margin="5"
+     >
+    <Grid ColumnDefinitions="*">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="58" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <!-- 信息头部区 -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,0" >
+            <!-- 标题 + 判定结果 -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="{Binding Title}"
+                           FontSize="22" FontWeight="SemiBold"
+                           Foreground="#1A1A1A"
+                           HorizontalAlignment="Center"
+                           Margin="0,0,40,0" />
+                <TextBlock Grid.Column="1" Text="{Binding Result}"
+                           FontSize="28" FontWeight="Bold"
+                           Grid.Row="0" 
+                           Foreground="{Binding ResultColor}"
+                           VerticalAlignment="Center"
+                           Margin="10,0,10,0" />
+            </Grid>
+
+            <!-- 数据区 -->
+            <StackPanel x:Name="DataPanel" 
+                        Classes="data-panel"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center">
+                <TextBlock Classes="label-text" Text="最大压力：" Foreground="#555" />
+                <TextBlock Classes="value-text" Text="{Binding MaxPress, StringFormat='F2'}" FontWeight="Bold" Foreground="#2F4F4F" />
+                <TextBlock Classes="label-text" Margin="10,0,0,0" Text="最大位移：" Foreground="#555" />
+                <TextBlock Classes="value-text" Text="{Binding MaxDis, StringFormat='F2'}" FontWeight="Bold" Foreground="#2F4F4F" />
+            </StackPanel>
+        </StackPanel>
+
+        <!-- 曲线图表区域 -->
+        <ContentControl Grid.Row="1" Grid.Column="0" Content="{Binding AvaPlot}" Margin="5,0" />
+    </Grid>
+</Border>
+
+</UserControl>

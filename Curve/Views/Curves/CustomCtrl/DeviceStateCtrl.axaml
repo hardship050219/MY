@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:customCtrl="clr-namespace:CurveCollect.APP.Views.Curves.CustomCtrl"
+             mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="100"
+             x:CompileBindings="True"
+           x:DataType="customCtrl:DeviceStateViewModel"
+             x:Class="CurveCollect.APP.Views.Curves.CustomCtrl.DeviceStateCtrl">
+    <Design.DataContext>
+        <customCtrl:DeviceStateViewModel></customCtrl:DeviceStateViewModel>
+    </Design.DataContext>
+    <Border Background="White"
+            CornerRadius="10"
+            Padding="15"
+            Margin="10"
+            BoxShadow="0 4 12 0 #33000000"
+            BorderBrush="#DDD" BorderThickness="1">
+
+        <StackPanel Orientation="Horizontal" Spacing="20" VerticalAlignment="Center">
+            <!-- 设备状态图标与文字 -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Ellipse Width="35" Height="35" Margin="10,0"
+                         Fill="{Binding DeviceStatusBrush}" />
+                <TextBlock   Text="{Binding DeviceStatus}" FontSize="25" FontWeight="Bold"
+                           Foreground="#333" Margin="10,0" HorizontalAlignment="Center"/>
+            </StackPanel>
+            <!--~1~ 当前执行步骤 @1@
+            <StackPanel Orientation="Vertical" VerticalAlignment="Center">
+                <TextBlock Text="🛠 当前步骤：" FontSize="14" FontWeight="SemiBold" Foreground="#555" />
+                <TextBlock Text="{Binding CurrentStep}" FontSize="16" FontWeight="Bold"
+                           Foreground="#0078D7" />
+            </StackPanel>
+
+            ~1~ 运行时间或其他附加信息 @1@
+            <StackPanel Orientation="Vertical" VerticalAlignment="Center">
+                <TextBlock Text="⏱ 已运行：" FontSize="14" FontWeight="SemiBold" Foreground="#555" />
+                <TextBlock Text="{Binding RuntimeDisplay}" FontSize="16" FontWeight="Bold"
+                           Foreground="#222" />
+            </StackPanel>-->
+
+        </StackPanel>
+    </Border>
+
+</UserControl>

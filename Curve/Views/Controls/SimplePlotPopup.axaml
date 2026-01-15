@@ -1,0 +1,59 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+        x:Class="CurveCollect.APP.Views.Controls.SimplePlotPopup"
+        Title="曲线图表 - 最大化视图"
+        Width="1000" Height="700"
+        WindowStartupLocation="CenterScreen"
+        CanResize="True"
+        ShowInTaskbar="False">
+    
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="50"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        
+        <!-- 标题栏 -->
+        <Border Grid.Row="0" Background="#2C3E50" CornerRadius="0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="15,0,0,0">
+                    <TextBlock Text="📊 曲线图表" 
+                               Foreground="White" 
+                               FontSize="16" 
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+                
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" Margin="0,0,15,0">
+                    <Button Name="CloseButton" 
+                            Content="✕" 
+                            Background="#DC3545" 
+                            Foreground="White"
+                            BorderThickness="0" 
+                            CornerRadius="4" 
+                            Padding="12,6"
+                            FontSize="12"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+        
+        <!-- 图表内容区域 -->
+        <Border Grid.Row="1" 
+                Background="White" 
+                Margin="10" 
+                CornerRadius="8"
+                BorderBrush="#E9ECEF" 
+                BorderThickness="1">
+            <ContentPresenter Name="PlotContentPresenter" 
+                              Margin="10"/>
+        </Border>
+    </Grid>
+</Window> 

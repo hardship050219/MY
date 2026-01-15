@@ -1,0 +1,6 @@
+<Project>
+	<PropertyGroup>
+		<EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+		<CompilerGeneratedFilesOutputPath>$(SolutionDir)Generated</CompilerGeneratedFilesOutputPath>
+	</PropertyGroup>
+</Project>

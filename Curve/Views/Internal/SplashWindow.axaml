@@ -1,0 +1,56 @@
+<u:SplashWindow xmlns="https://github.com/avaloniaui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                xmlns:views="clr-namespace:CurveCollect.APP.Views"
+                xmlns:u="https://irihi.tech/ursa"
+                mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+                x:Class="CurveCollect.APP.Views.SplashWindow"
+                Title="应用启动中..."
+                Width="600"
+                Height="400"
+                Icon="/Assets/logo.ico"
+                x:DataType="views:SplashWindowViewModel"
+                CountDown="{x:Null}">
+	<Design.DataContext>
+		<views:SplashWindowViewModel />
+	</Design.DataContext>
+	<Grid
+		HorizontalAlignment="Center"
+		VerticalAlignment="Center"
+		ColumnDefinitions="Auto, Auto"
+		RowDefinitions="Auto, Auto, Auto">
+		<Image Grid.Row="0"
+		       Grid.Column="0"
+		       Width="64"
+		       Margin="0,0,16,0"
+		       Source="/Assets/Icons/simitch.jpg">
+		</Image>
+		<StackPanel Grid.Row="0" Grid.Column="1">
+			<TextBlock
+				Classes="H2"
+				Theme="{DynamicResource TitleTextBlock}" />
+			<TextBlock FontWeight="Bold" Text="Suzhou ShiMiTe Intelligent Technology" />
+		</StackPanel>
+		<ProgressBar
+			Grid.Row="1"
+			Grid.Column="0"
+			Grid.ColumnSpan="2"
+			Margin="0,16,0,0"
+			Value="{Binding Progress}" />
+		<StackPanel
+			Grid.Row="2"
+			Grid.Column="0"
+			Grid.ColumnSpan="2">
+			<TextBlock
+				Margin="0,12,0,0"
+				HorizontalAlignment="Center"
+				FontSize="14"
+				Text="帮 客 户 创 造 价 值" />
+			<TextBlock
+				HorizontalAlignment="Center"
+				FontSize="14"
+				Text="Facilitate meaningful value generation for customers" />
+		</StackPanel>
+	</Grid>
+</u:SplashWindow>

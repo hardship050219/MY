@@ -1,0 +1,34 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:curves1="clr-namespace:CurveCollect.APP.Views.Curves"
+             x:CompileBindings="True"
+             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="400"
+             x:Class="CurveCollect.APP.Views.Curves.FourHeadMainPage"
+             x:DataType="curves1:FourHeadViewModel">
+    <Design.DataContext>
+        <curves1:FourHeadViewModel />
+    </Design.DataContext>
+    
+    <Grid>
+        <Grid.RowDefinitions>*,*</Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>*,*</Grid.ColumnDefinitions>
+        
+        <!-- L1 压头 -->
+        <curves1:SingleHeadMainPage Grid.Row="0" Grid.Column="0" 
+                                    DataContext="{Binding PlotModelL1}"/>
+        
+        <!-- L2 压头 -->
+        <curves1:SingleHeadMainPage Grid.Row="0" Grid.Column="1" 
+                                    DataContext="{Binding PlotModelL2}"/>
+        
+        <!-- R1 压头 -->
+        <curves1:SingleHeadMainPage Grid.Row="1" Grid.Column="0" 
+                                    DataContext="{Binding PlotModelR1}"/>
+        
+        <!-- R2 压头 -->
+        <curves1:SingleHeadMainPage Grid.Row="1" Grid.Column="1" 
+                                    DataContext="{Binding PlotModelR2}"/>
+    </Grid>
+</UserControl>

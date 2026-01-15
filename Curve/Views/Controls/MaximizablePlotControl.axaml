@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="300"
+             x:Class="CurveCollect.APP.Views.Controls.MaximizablePlotControl">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <!-- 工具栏 -->
+        <Border Grid.Row="0" Background="#F8F9FA" CornerRadius="4" Margin="0,0,0,0" Padding="0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                <Button Name="MaximizeButton"   Content="⤢ 最大化"
+                        FontSize="11" Background="#17A2B8" Foreground="White"
+                        BorderThickness="0" CornerRadius="4" Padding="8,0" />
+            </StackPanel>
+        </Border>
+        <!-- 图表内容 -->
+        <ContentPresenter Grid.Row="1" Name="PlotContentPresenter" />
+    </Grid>
+</UserControl> 
