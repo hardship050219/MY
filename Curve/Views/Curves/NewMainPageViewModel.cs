@@ -135,6 +135,30 @@ public partial class NewMainPageViewModel : ViewModelBase
 	[ObservableProperty]
 	private DifferenceMetrics differenceMetrics = new();
 
+	/// <summary>
+	/// 行可见性状态
+	/// </summary>
+	[ObservableProperty]
+	private bool isResistanceRowVisible = true;
+
+	[ObservableProperty]
+	private bool isHeightRowVisible = true;
+
+	[ObservableProperty]
+	private bool isDifferenceRowVisible = true;
+
+	/// <summary>
+	/// 最大化图表状态
+	/// </summary>
+	[ObservableProperty]
+	private bool isMaximized = false;
+
+	[ObservableProperty]
+	private AvaPlot maximizedPlot;
+
+	[ObservableProperty]
+	private string maximizedPlotTitle = "";
+
 	public NewMainPageViewModel()
 	{
 		_testDataService = App.Core.IOC.Get<TestDataCollectionService>();
@@ -175,46 +199,63 @@ public partial class NewMainPageViewModel : ViewModelBase
 		ResistanceMeasurementPlot.Plot.Title("电阻测量值图");
 		ResistanceMeasurementPlot.Plot.XLabel("产品计数");
 		ResistanceMeasurementPlot.Plot.YLabel("电阻值(MΩ)");
+		ConfigurePlotFont(ResistanceMeasurementPlot);
 
 		// 电阻XBar图
 		ResistanceXBarPlot.Plot.Title("电阻XBar图");
 		ResistanceXBarPlot.Plot.XLabel("样本组号");
 		ResistanceXBarPlot.Plot.YLabel("平均值(MΩ)");
+		ConfigurePlotFont(ResistanceXBarPlot);
 
 		// 电阻R图
 		ResistanceRPlot.Plot.Title("电阻R图");
 		ResistanceRPlot.Plot.XLabel("样本组号");
 		ResistanceRPlot.Plot.YLabel("极差(MΩ)");
+		ConfigurePlotFont(ResistanceRPlot);
 
 		// 高度测量值图
 		HeightMeasurementPlot.Plot.Title("高度测量值图");
 		HeightMeasurementPlot.Plot.XLabel("产品计数");
 		HeightMeasurementPlot.Plot.YLabel("高度值(mm)");
+		ConfigurePlotFont(HeightMeasurementPlot);
 
 		// 高度XBar图
 		HeightXBarPlot.Plot.Title("高度XBar图");
 		HeightXBarPlot.Plot.XLabel("样本组号");
 		HeightXBarPlot.Plot.YLabel("平均值(mm)");
+		ConfigurePlotFont(HeightXBarPlot);
 
 		// 高度R图
 		HeightRPlot.Plot.Title("高度R图");
 		HeightRPlot.Plot.XLabel("样本组号");
 		HeightRPlot.Plot.YLabel("极差(mm)");
+		ConfigurePlotFont(HeightRPlot);
 
 		// 差值测量值图
 		DifferenceMeasurementPlot.Plot.Title("差值测量值图");
 		DifferenceMeasurementPlot.Plot.XLabel("产品计数");
 		DifferenceMeasurementPlot.Plot.YLabel("差值(mm)");
+		ConfigurePlotFont(DifferenceMeasurementPlot);
 
 		// 差值XBar图
 		DifferenceXBarPlot.Plot.Title("差值XBar图");
 		DifferenceXBarPlot.Plot.XLabel("样本组号");
 		DifferenceXBarPlot.Plot.YLabel("平均值(mm)");
+		ConfigurePlotFont(DifferenceXBarPlot);
 
 		// 差值R图
 		DifferenceRPlot.Plot.Title("差值R图");
 		DifferenceRPlot.Plot.XLabel("样本组号");
 		DifferenceRPlot.Plot.YLabel("极差(mm)");
+		ConfigurePlotFont(DifferenceRPlot);
+	}
+
+	/// <summary>
+	/// 配置图表字体以支持中文
+	/// </summary>
+	private void ConfigurePlotFont(AvaPlot plot)
+	{
+		plot.Plot.Font.Automatic();
 	}
 
 	/// <summary>
@@ -621,6 +662,80 @@ public partial class NewMainPageViewModel : ViewModelBase
 		DifferenceRData.Clear();
 		ResistanceHeightTableData.Clear();
 		DifferenceTableData.Clear();
+	}
+
+	/// <summary>
+	/// 切换电阻行可见性
+	/// </summary>
+	public void ToggleResistanceRowVisibility()
+	{
+		IsResistanceRowVisible = !IsResistanceRowVisible;
+	}
+
+	/// <summary>
+	/// 切换高度行可见性
+	/// </summary>
+	public void ToggleHeightRowVisibility()
+	{
+		IsHeightRowVisible = !IsHeightRowVisible;
+	}
+
+	/// <summary>
+	/// 切换差值行可见性
+	/// </summary>
+	public void ToggleDifferenceRowVisibility()
+	{
+		IsDifferenceRowVisible = !IsDifferenceRowVisible;
+	}
+
+	/// <summary>
+	/// 最大化图表
+	/// </summary>
+	public void MaximizePlot(string plotName, string title)
+	{
+		IsMaximized = true;
+		MaximizedPlotTitle = title;
+		// 根据plotName显示对应的图表
+		switch (plotName)
+		{
+			case "ResistanceMeasurement":
+				MaximizedPlot = ResistanceMeasurementPlot;
+				break;
+			case "ResistanceXBar":
+				MaximizedPlot = ResistanceXBarPlot;
+				break;
+			case "ResistanceR":
+				MaximizedPlot = ResistanceRPlot;
+				break;
+			case "HeightMeasurement":
+				MaximizedPlot = HeightMeasurementPlot;
+				break;
+			case "HeightXBar":
+				MaximizedPlot = HeightXBarPlot;
+				break;
+			case "HeightR":
+				MaximizedPlot = HeightRPlot;
+				break;
+			case "DifferenceMeasurement":
+				MaximizedPlot = DifferenceMeasurementPlot;
+				break;
+			case "DifferenceXBar":
+				MaximizedPlot = DifferenceXBarPlot;
+				break;
+			case "DifferenceR":
+				MaximizedPlot = DifferenceRPlot;
+				break;
+		}
+	}
+
+	/// <summary>
+	/// 退出最大化
+	/// </summary>
+	public void ExitMaximize()
+	{
+		IsMaximized = false;
+		MaximizedPlot = null;
+		MaximizedPlotTitle = "";
 	}
 }
 
