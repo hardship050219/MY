@@ -150,4 +150,42 @@ public partial class SPCData : ObservableObject
 	/// </summary>
 	[ObservableProperty]
 	private bool isOutOfControl;
+
+	// XBar图控制限
+	/// <summary>
+	/// XBar图中心线(CL)
+	/// </summary>
+	[ObservableProperty]
+	private double xBarCL;
+
+	/// <summary>
+	/// XBar图上控制限(UCL)
+	/// </summary>
+	[ObservableProperty]
+	private double xBarUCL;
+
+	/// <summary>
+	/// XBar图下控制限(LCL)
+	/// </summary>
+	[ObservableProperty]
+	private double xBarLCL;
+
+	// R图控制限
+	/// <summary>
+	/// R图中心线(CL)
+	/// </summary>
+	[ObservableProperty]
+	private double rCL;
+
+	/// <summary>
+	/// R图上控制限(UCL)
+	/// </summary>
+	[ObservableProperty]
+	private double rUCL;
+
+	/// <summary>
+	/// R图下控制限(LCL)
+	/// </summary>
+	[ObservableProperty]
+	private double rLCL;
 }

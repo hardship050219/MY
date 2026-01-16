@@ -513,13 +513,16 @@ public partial class NewMainPageViewModel : ViewModelBase
 				var xbarYs = ResistanceXBarData.Select(x => x.XBar).ToArray();
 				ResistanceXBarPlot.Plot.Add.Scatter(xbarXs, xbarYs);
 
-				// 添加中心线
-				if (xbarYs.Length > 0)
-				{
-					double avg = xbarYs.Average();
-					ResistanceXBarPlot.Plot.Add.HorizontalLine(avg, color: ScottPlot.Color.FromHex("#FF0000"));
-				}
-				_logger?.Debug($"电阻XBar图绘制完成，组数: {xbarXs.Length}");
+				// 添加控制限线
+				var firstData = ResistanceXBarData.First();
+				// CL - 绿色中心线
+				ResistanceXBarPlot.Plot.Add.HorizontalLine(firstData.XBarCL, color: ScottPlot.Color.FromHex("#00AA00"), width: 2, pattern: LinePattern.Solid);
+				// UCL - 红色上控制限
+				ResistanceXBarPlot.Plot.Add.HorizontalLine(firstData.XBarUCL, color: ScottPlot.Color.FromHex("#FF0000"), width: 2, pattern: LinePattern.Dashed);
+				// LCL - 红色下控制限
+				ResistanceXBarPlot.Plot.Add.HorizontalLine(firstData.XBarLCL, color: ScottPlot.Color.FromHex("#FF0000"), width: 2, pattern: LinePattern.Dashed);
+
+				_logger?.Debug($"电阻XBar图绘制完成，组数: {xbarXs.Length}, CL={firstData.XBarCL:F4}, UCL={firstData.XBarUCL:F4}, LCL={firstData.XBarLCL:F4}");
 			}
 
 			// 绘制R图
@@ -528,15 +531,17 @@ public partial class NewMainPageViewModel : ViewModelBase
 				var rXs = ResistanceRData.Select(x => (double)x.SampleGroupNumber).ToArray();
 				var rYs = ResistanceRData.Select(x => x.Range).ToArray();
 				ResistanceRPlot.Plot.Add.Scatter(rXs, rYs);
-				//ResistanceRPlot.Plot.Add.Line(rXs, rYs);
 
-				// 添加中心线
-				if (rYs.Length > 0)
-				{
-					double avg = rYs.Average();
-					ResistanceRPlot.Plot.Add.HorizontalLine(avg, color: ScottPlot.Color.FromHex("#FF0000"));
-				}
-				_logger?.Debug($"电阻R图绘制完成，组数: {rXs.Length}");
+				// 添加控制限线
+				var firstData = ResistanceRData.First();
+				// CL - 绿色中心线
+				ResistanceRPlot.Plot.Add.HorizontalLine(firstData.RCL, color: ScottPlot.Color.FromHex("#00AA00"), width: 2, pattern: LinePattern.Solid);
+				// UCL - 红色上控制限
+				ResistanceRPlot.Plot.Add.HorizontalLine(firstData.RUCL, color: ScottPlot.Color.FromHex("#FF0000"), width: 2, pattern: LinePattern.Dashed);
+				// LCL - 红色下控制限(通常为0)
+				ResistanceRPlot.Plot.Add.HorizontalLine(firstData.RLCL, color: ScottPlot.Color.FromHex("#FF0000"), width: 2, pattern: LinePattern.Dashed);
+
+				_logger?.Debug($"电阻R图绘制完成，组数: {rXs.Length}, CL={firstData.RCL:F4}, UCL={firstData.RUCL:F4}, LCL={firstData.RLCL:F4}");
 			}
 
 			ResistanceMeasurementPlot.Refresh();
@@ -571,7 +576,6 @@ public partial class NewMainPageViewModel : ViewModelBase
 			var xs = heightValues.Select(x => (double)x.Index).ToArray();
 			var ys = heightValues.Select(x => x.Value).ToArray();
 			HeightMeasurementPlot.Plot.Add.Scatter(xs, ys);
-			//HeightMeasurementPlot.Plot.Add.Line(xs, ys);
 
 			// 绘制XBar图
 			if (HeightXBarData.Count > 0)
@@ -579,14 +583,15 @@ public partial class NewMainPageViewModel : ViewModelBase
 				var xbarXs = HeightXBarData.Select(x => (double)x.SampleGroupNumber).ToArray();
 				var xbarYs = HeightXBarData.Select(x => x.XBar).ToArray();
 				HeightXBarPlot.Plot.Add.Scatter(xbarXs, xbarYs);
-				//HeightXBarPlot.Plot.Add.Line(xbarXs, xbarYs);
 
-				// 添加中心线
-				if (xbarYs.Length > 0)
-				{
-					double avg = xbarYs.Average();
-					HeightXBarPlot.Plot.Add.HorizontalLine(avg, color: ScottPlot.Color.FromHex("#FF0000"));
-				}
+				// 添加控制限线
+				var firstData = HeightXBarData.First();
+				// CL - 绿色中心线
+				HeightXBarPlot.Plot.Add.HorizontalLine(firstData.XBarCL, color: ScottPlot.Color.FromHex("#00AA00"), width: 2, pattern: LinePattern.Solid);
+				// UCL - 红色上控制限
+				HeightXBarPlot.Plot.Add.HorizontalLine(firstData.XBarUCL, color: ScottPlot.Color.FromHex("#FF0000"), width: 2, pattern: LinePattern.Dashed);
+				// LCL - 红色下控制限
+				HeightXBarPlot.Plot.Add.HorizontalLine(firstData.XBarLCL, color: ScottPlot.Color.FromHex("#FF0000"), width: 2, pattern: LinePattern.Dashed);
 			}
 
 			// 绘制R图
@@ -595,14 +600,15 @@ public partial class NewMainPageViewModel : ViewModelBase
 				var rXs = HeightRData.Select(x => (double)x.SampleGroupNumber).ToArray();
 				var rYs = HeightRData.Select(x => x.Range).ToArray();
 				HeightRPlot.Plot.Add.Scatter(rXs, rYs);
-				//HeightRPlot.Plot.Add.Line(rXs, rYs);
 
-				// 添加中心线
-				if (rYs.Length > 0)
-				{
-					double avg = rYs.Average();
-					HeightRPlot.Plot.Add.HorizontalLine(avg, color: ScottPlot.Color.FromHex("#FF0000"));
-				}
+				// 添加控制限线
+				var firstData = HeightRData.First();
+				// CL - 绿色中心线
+				HeightRPlot.Plot.Add.HorizontalLine(firstData.RCL, color: ScottPlot.Color.FromHex("#00AA00"), width: 2, pattern: LinePattern.Solid);
+				// UCL - 红色上控制限
+				HeightRPlot.Plot.Add.HorizontalLine(firstData.RUCL, color: ScottPlot.Color.FromHex("#FF0000"), width: 2, pattern: LinePattern.Dashed);
+				// LCL - 红色下控制限
+				HeightRPlot.Plot.Add.HorizontalLine(firstData.RLCL, color: ScottPlot.Color.FromHex("#FF0000"), width: 2, pattern: LinePattern.Dashed);
 			}
 
 			HeightMeasurementPlot.Refresh();
@@ -636,7 +642,6 @@ public partial class NewMainPageViewModel : ViewModelBase
 			var xs = diffValues.Select(x => (double)x.Index).ToArray();
 			var ys = diffValues.Select(x => x.Value).ToArray();
 			DifferenceMeasurementPlot.Plot.Add.Scatter(xs, ys);
-			//DifferenceMeasurementPlot.Plot.Add.Line(xs, ys);
 
 			// 绘制XBar图
 			if (DifferenceXBarData.Count > 0)
@@ -644,14 +649,15 @@ public partial class NewMainPageViewModel : ViewModelBase
 				var xbarXs = DifferenceXBarData.Select(x => (double)x.SampleGroupNumber).ToArray();
 				var xbarYs = DifferenceXBarData.Select(x => x.XBar).ToArray();
 				DifferenceXBarPlot.Plot.Add.Scatter(xbarXs, xbarYs);
-				//DifferenceXBarPlot.Plot.Add.Line(xbarXs, xbarYs);
 
-				// 添加中心线
-				if (xbarYs.Length > 0)
-				{
-					double avg = xbarYs.Average();
-					DifferenceXBarPlot.Plot.Add.HorizontalLine(avg, color: ScottPlot.Color.FromHex("#FF0000"));
-				}
+				// 添加控制限线
+				var firstData = DifferenceXBarData.First();
+				// CL - 绿色中心线
+				DifferenceXBarPlot.Plot.Add.HorizontalLine(firstData.XBarCL, color: ScottPlot.Color.FromHex("#00AA00"), width: 2, pattern: LinePattern.Solid);
+				// UCL - 红色上控制限
+				DifferenceXBarPlot.Plot.Add.HorizontalLine(firstData.XBarUCL, color: ScottPlot.Color.FromHex("#FF0000"), width: 2, pattern: LinePattern.Dashed);
+				// LCL - 红色下控制限
+				DifferenceXBarPlot.Plot.Add.HorizontalLine(firstData.XBarLCL, color: ScottPlot.Color.FromHex("#FF0000"), width: 2, pattern: LinePattern.Dashed);
 			}
 
 			// 绘制R图
@@ -660,14 +666,15 @@ public partial class NewMainPageViewModel : ViewModelBase
 				var rXs = DifferenceRData.Select(x => (double)x.SampleGroupNumber).ToArray();
 				var rYs = DifferenceRData.Select(x => x.Range).ToArray();
 				DifferenceRPlot.Plot.Add.Scatter(rXs, rYs);
-				//DifferenceRPlot.Plot.Add.Line(rXs, rYs);
 
-				// 添加中心线
-				if (rYs.Length > 0)
-				{
-					double avg = rYs.Average();
-					DifferenceRPlot.Plot.Add.HorizontalLine(avg, color: ScottPlot.Color.FromHex("#FF0000"));
-				}
+				// 添加控制限线
+				var firstData = DifferenceRData.First();
+				// CL - 绿色中心线
+				DifferenceRPlot.Plot.Add.HorizontalLine(firstData.RCL, color: ScottPlot.Color.FromHex("#00AA00"), width: 2, pattern: LinePattern.Solid);
+				// UCL - 红色上控制限
+				DifferenceRPlot.Plot.Add.HorizontalLine(firstData.RUCL, color: ScottPlot.Color.FromHex("#FF0000"), width: 2, pattern: LinePattern.Dashed);
+				// LCL - 红色下控制限
+				DifferenceRPlot.Plot.Add.HorizontalLine(firstData.RLCL, color: ScottPlot.Color.FromHex("#FF0000"), width: 2, pattern: LinePattern.Dashed);
 			}
 
 			DifferenceMeasurementPlot.Refresh();

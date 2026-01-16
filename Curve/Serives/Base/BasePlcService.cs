@@ -163,7 +163,7 @@ namespace CurveCollect.APP.Serives.Base;
 				string sn = await ReadStringAsync(PlcAddress.DiffSn,20);
 				Logger.Debug($"收到plc差值测试产品SN:[{sn}]");
 				
-				Plc.ByteTransform.DataFormat = DataFormat.ABCD;
+				//Plc.ByteTransform.DataFormat = DataFormat.ABCD;
 				var intResult = await Plc.ReadInt32Async(PlcAddress.DiffValue);
 				var resResult = intResult.Content;
 				double diffValue = (double)intResult.Content/10000;

@@ -406,6 +406,56 @@ public partial class TestDataCollectionService : ObservableObject
 
 			spcDataCollection.Add(spcData);
 		}
+
+		// 计算控制限
+		CalculateControlLimits(spcDataCollection);
+	}
+
+	/// <summary>
+	/// 计算SPC控制限
+	/// </summary>
+	private void CalculateControlLimits(ObservableCollection<SPCData> spcDataCollection)
+	{
+		if (spcDataCollection.Count == 0)
+			return;
+
+		// SPC常数(样本大小n=5)
+		const double A2 = 0.577;  // XBar图控制限系数
+		const double D3 = 0.0;    // R图下控制限系数
+		const double D4 = 2.114;  // R图上控制限系数
+
+		// 计算XBar的平均值(中心线CL)
+		double xBarCL = spcDataCollection.Average(x => x.XBar);
+
+		// 计算R的平均值(中心线CL)
+		double rCL = spcDataCollection.Average(x => x.Range);
+
+		// 计算XBar图的控制限
+		double xBarUCL = xBarCL + A2 * rCL;
+		double xBarLCL = xBarCL - A2 * rCL;
+
+		// 计算R图的控制限
+		double rUCL = D4 * rCL;
+		double rLCL = D3 * rCL;
+
+		// 为每个SPC数据点设置控制限
+		foreach (var spcData in spcDataCollection)
+		{
+			// XBar图控制限
+			spcData.XBarCL = xBarCL;
+			spcData.XBarUCL = xBarUCL;
+			spcData.XBarLCL = xBarLCL;
+
+			// R图控制限
+			spcData.RCL = rCL;
+			spcData.RUCL = rUCL;
+			spcData.RLCL = rLCL;
+
+			// 判断是否超出控制限
+			spcData.IsOutOfControl = spcData.XBar > xBarUCL || spcData.XBar < xBarLCL;
+		}
+
+		_logger?.Debug($"控制限计算完成: XBar CL={xBarCL:F4}, UCL={xBarUCL:F4}, LCL={xBarLCL:F4}; R CL={rCL:F4}, UCL={rUCL:F4}, LCL={rLCL:F4}");
 	}
 
 	/// <summary>
