@@ -68,7 +68,12 @@ public class AppCore<TApp> : Application<TApp> where TApp : Application<TApp>
 		dbClient.CodeFirst.InitTables<CurveRecord>();
 		dbClient.CodeFirst.InitTables<KeyValueStorageItem>();
 		
-
+		// 初始化新的独立数据表
+		dbClient.CodeFirst.InitTables<Models.ResistanceHeightRecord>();
+		dbClient.CodeFirst.InitTables<Models.DifferenceRecord>();
+		
+		// 保留旧表以兼容历史数据
+		dbClient.CodeFirst.InitTables<Models.TestDataRecord>();
 	}
 }
 

@@ -7,6 +7,7 @@ using CurveCollect.APP.Models.Plc;
 using CurveCollect.APP.Serives.SerialPort;
 using CurveCollect.APP.Views.Curves.CustomCtrl;
 using HslCommunication;
+using HslCommunication.Core;
 using INET.Tools;
 using ZC;
 using ZC.HttpServer;
@@ -19,6 +20,7 @@ namespace CurveCollect.APP.Serives.Base;
 {
 	protected readonly AppConfig _appConfig;
 	protected readonly ResistanceCollectionService _resistanceCollectionService;
+	protected readonly TestDataCollectionService _testDataCollectionService;
 	
 	[ObservableProperty] 
 	protected string? _statusText = "未连接";
@@ -26,10 +28,12 @@ namespace CurveCollect.APP.Serives.Base;
 	public BasePlcService(
 		[Inject(Name = "@PLC")] AppLogger logger,
 		 AppConfig appConfig,
-		 ResistanceCollectionService resistanceCollectionService) : base(logger, appConfig)
+		 ResistanceCollectionService resistanceCollectionService,
+		 TestDataCollectionService testDataCollectionService) : base(logger, appConfig)
 	{
 		_appConfig = appConfig;
 		_resistanceCollectionService = resistanceCollectionService;
+		_testDataCollectionService = testDataCollectionService;
 		ServiceName = "PLC服务";
 	}
 
@@ -120,14 +124,29 @@ namespace CurveCollect.APP.Serives.Base;
 				var resValue = doubleResult.Content;
 				Logger.Debug($"收到plc电阻测试值:[{resValue}]");
 				
-				shortResult = await Plc.ReadInt16Async(PlcAddress.HeightValue);
-				resResult = shortResult.Content;
-				double heightValue = (double)shortResult.Content/10000;
-				Logger.Debug($"收到plc高度测试值:[{resResult}]->[{heightValue:F2}]");
+				OperateResult<int> intResult = await Plc.ReadInt32Async(PlcAddress.HeightValue);
+				var height  = intResult.Content;
+				double heightValue = (double)intResult.Content/10000;
+				Logger.Debug($"收到plc高度测试值:[{height}]->[{heightValue:F2}]");
 				
 			     shortResult = await Plc.ReadInt16Async(PlcAddress.HeightResult);
-				 resResult = shortResult.Content;
-				Logger.Debug($"收到plc高度测试结果:[{resResult}]");
+				 var heightResult = shortResult.Content;
+				Logger.Debug($"收到plc高度测试结果:[{heightResult}]");
+
+				// 创建测试数据并添加到采集服务
+				var testData = new Models.TestData
+				{
+					ProductModel = sn,
+					ResistanceValue = resValue,
+					ResistanceResult = (short)resResult,
+					HeightValue = heightValue,
+					HeightResult = heightResult,
+					DifferenceValue = 0,
+					DifferenceResult = 0
+					// OverallResult 会自动根据其他结果计算
+				};
+				_testDataCollectionService.AddTestData(testData);
+				Logger.Info($"已添加测试数据到采集服务: SN={sn}, 电阻={resValue:F2}MΩ, 高度={heightValue:F2}mm");
 
 				Logger.Debug("复位电阻结果采集信号");
 				
@@ -140,21 +159,37 @@ namespace CurveCollect.APP.Serives.Base;
 			if (diffTrigger==1)
 			{
 				Logger.Debug("收到差值结果采集信号");
-				//采集电阻结果
+				//采集差值结果
 				string sn = await ReadStringAsync(PlcAddress.DiffSn,20);
 				Logger.Debug($"收到plc差值测试产品SN:[{sn}]");
 				
-				OperateResult<short> shortResult = await Plc.ReadInt16Async(PlcAddress.DiffResult);
-				var resResult = shortResult.Content;
-				Logger.Debug($"收到plc差值测试结果:[{resResult}]");
-				
-				
-				shortResult = await Plc.ReadInt16Async(PlcAddress.DiffValue);
-				resResult = shortResult.Content;
-				double diffValue = (double)shortResult.Content/10000;
+				Plc.ByteTransform.DataFormat = DataFormat.ABCD;
+				var intResult = await Plc.ReadInt32Async(PlcAddress.DiffValue);
+				var resResult = intResult.Content;
+				double diffValue = (double)intResult.Content/10000;
 				Logger.Debug($"收到plc差值测试值:[{resResult}]->[{diffValue:F2}]");
+				
+				OperateResult<short> shortResult = await Plc.ReadInt16Async(PlcAddress.DiffResult);
+				var diffResultValue = shortResult.Content;
+				Logger.Debug($"收到plc差值测试结果:[{diffResultValue}]");
+				
+				// 创建差值测试数据并添加到采集服务
+				var testData = new Models.TestData
+				{
+					ProductModel = sn,
+					ResistanceValue = 0,
+					ResistanceResult = 0,
+					HeightValue = 0,
+					HeightResult = 0,
+					DifferenceValue = diffValue,
+					DifferenceResult = diffResultValue
+					// OverallResult 会自动根据其他结果计算
+				};
+				
+				_testDataCollectionService.AddTestData(testData);
+				Logger.Info($"已添加差值测试数据到采集服务: SN={sn}, 差值={diffValue:F2}mm");
 
-				Logger.Debug("复位电差值结果采集信号");
+				Logger.Debug("复位差值结果采集信号");
 				
 				await Plc.WriteAsync(PlcAddress.DiffCollectSignal, 0);
 				await Plc.WriteAsync(PlcAddress.DiffCollectReset, 1);

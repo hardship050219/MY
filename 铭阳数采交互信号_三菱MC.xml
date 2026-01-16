@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<DataTable Interval="1000" SleepTime="0">
+  <DataTableItem Name="电阻产品SN" Address="D9000" DataTypeCode="string" Length="20" StringEncoding="ASCII" />
+  <DataTableItem Name="电阻测试触发" Address="D9200" DataTypeCode="short" />
+  <DataTableItem Name="电阻读取触发" Address="D9204" DataTypeCode="short" />
+  <DataTableItem Name="电阻值" Address="D9210" DataTypeCode="double" />
+  <DataTableItem Name="电阻结果" Address="D9220" DataTypeCode="short" />
+  <DataTableItem Name="高度值" Address="D9260" DataTypeCode="int" />
+  <DataTableItem Name="高度结果" Address="D9270" DataTypeCode="short" />
+  <DataTableItem Name="差值产品SN" Address="D9040" DataTypeCode="string" Length="20" StringEncoding="ASCII" />
+  <DataTableItem Name="差值读取触发" Address="D9300" DataTypeCode="short" />
+  <DataTableItem Name="差值值" Address="D9310" DataTypeCode="int" />
+  <DataTableItem Name="差值结果" Address="D9320" DataTypeCode="short" />
+</DataTable>

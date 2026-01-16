@@ -8,6 +8,7 @@ namespace CurveCollect.APP.Models;
 /// </summary>
 public partial class TestData : ObservableObject
 {
+	
 	/// <summary>
 	/// 产品序号（计数）
 	/// </summary>
@@ -69,13 +70,25 @@ public partial class TestData : ObservableObject
 	{
 		get
 		{
-			// 如果任何一项是NG，则整体为NG
-			if (ResistanceResult == 2 || HeightResult == 2 || DifferenceResult == 2)
-				return 2;
-			
-			// 如果都是OK，则整体为OK
-			if (ResistanceResult == 1 && HeightResult == 1 && DifferenceResult == 1)
-				return 1;
+			// 判断是哪个设备的数据
+			bool isResistanceHeight = ResistanceResult > 0 || HeightResult > 0;
+			bool isDifference = DifferenceResult > 0;
+
+			if (isResistanceHeight)
+			{
+				// 电阻+高度设备：任何一项NG则整体NG
+				if (ResistanceResult == 2 || HeightResult == 2)
+					return 2;
+				
+				// 都是OK则整体OK
+				if (ResistanceResult == 1 && HeightResult == 1)
+					return 1;
+			}
+			else if (isDifference)
+			{
+				// 差值设备：直接返回差值结果
+				return DifferenceResult;
+			}
 			
 			// 否则未测试
 			return 0;

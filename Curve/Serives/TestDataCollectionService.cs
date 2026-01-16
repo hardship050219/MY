@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CurveCollect.APP.Models;
 using INET.Tools;
+using SqlSugar;
 using ZC;
 using ZC.IOC;
 
@@ -14,7 +15,9 @@ namespace CurveCollect.APP.Serives;
 public partial class TestDataCollectionService : ObservableObject
 {
 	private readonly AppLogger? _logger;
-	private int _productCounter = 0;
+	private readonly ISqlSugarClient _dbClient;
+	private int _resistanceHeightCounter = 0; // 电阻+高度设备的产品计数器
+	private int _differenceCounter = 0; // 差值设备的产品计数器
 	private const int SPC_SAMPLE_SIZE = 5; // SPC样本大小
 
 	/// <summary>
@@ -66,9 +69,41 @@ public partial class TestDataCollectionService : ObservableObject
 	private TestStatistics statistics = new();
 
 	public TestDataCollectionService(
-		[Inject(Name = "TestDataCollectionService")]AppLogger? logger = null)
+		[Inject(Name = "TestDataCollectionService")]AppLogger? logger = null,
+		ISqlSugarClient? dbClient = null)
 	{
 		_logger = logger;
+		_dbClient = dbClient ?? throw new ArgumentNullException(nameof(dbClient));
+		
+		// 从数据库加载最新的产品序号
+		LoadProductCounter();
+	}
+
+	/// <summary>
+	/// 从数据库加载产品计数器
+	/// </summary>
+	private void LoadProductCounter()
+	{
+		try
+		{
+			// 加载电阻+高度设备的计数器
+			var maxResistanceHeightNumber = _dbClient.Queryable<ResistanceHeightRecord>()
+				.Max(x => x.ProductNumber);
+			_resistanceHeightCounter = maxResistanceHeightNumber;
+			_logger?.Info($"从数据库加载电阻+高度产品计数器: {_resistanceHeightCounter}");
+
+			// 加载差值设备的计数器
+			var maxDifferenceNumber = _dbClient.Queryable<DifferenceRecord>()
+				.Max(x => x.ProductNumber);
+			_differenceCounter = maxDifferenceNumber;
+			_logger?.Info($"从数据库加载差值产品计数器: {_differenceCounter}");
+		}
+		catch (Exception ex)
+		{
+			_logger?.Error($"加载产品计数器失败: {ex.Message}");
+			_resistanceHeightCounter = 0;
+			_differenceCounter = 0;
+		}
 	}
 
 	/// <summary>
@@ -78,33 +113,197 @@ public partial class TestDataCollectionService : ObservableObject
 	{
 		try
 		{
-			_productCounter++;
-			data.ProductNumber = _productCounter;
-			data.TestTime = DateTime.Now;
+			// 判断是哪个设备的数据
+			bool isResistanceHeight = data.ResistanceResult > 0 || data.HeightResult > 0;
+			bool isDifference = data.DifferenceResult > 0;
 
-			AllTestData.Add(data);
-			
-			// 按类型分类
-			if (data.ResistanceResult > 0)
-				ResistanceTestData.Add(data);
-			
-			if (data.HeightResult > 0)
-				HeightTestData.Add(data);
-			
-			if (data.DifferenceResult > 0)
+			if (isResistanceHeight)
+			{
+				// 电阻+高度设备数据
+				_resistanceHeightCounter++;
+				data.ProductNumber = _resistanceHeightCounter;
+				data.TestTime = DateTime.Now;
+
+				AllTestData.Add(data);
+				
+				if (data.ResistanceResult > 0)
+					ResistanceTestData.Add(data);
+				
+				if (data.HeightResult > 0)
+					HeightTestData.Add(data);
+
+				// 保存到电阻+高度数据表
+				SaveToResistanceHeightDatabase(data);
+
+				_logger?.Info($"添加电阻+高度测试数据: 产品#{_resistanceHeightCounter}, 电阻={data.ResistanceValue:F2}MΩ, 高度={data.HeightValue:F2}mm");
+			}
+			else if (isDifference)
+			{
+				// 差值设备数据
+				_differenceCounter++;
+				data.ProductNumber = _differenceCounter;
+				data.TestTime = DateTime.Now;
+
+				AllTestData.Add(data);
 				DifferenceTestData.Add(data);
+
+				// 保存到差值数据表
+				SaveToDifferenceDatabase(data);
+
+				_logger?.Info($"添加差值测试数据: 产品#{_differenceCounter}, 差值={data.DifferenceValue:F2}mm");
+			}
 
 			// 更新统计信息
 			UpdateStatistics();
 
 			// 更新SPC数据
 			UpdateSPCData();
-
-			_logger?.Info($"添加测试数据: 产品#{_productCounter}, 电阻={data.ResistanceValue:F2}MΩ, 高度={data.HeightValue:F2}mm, 差值={data.DifferenceValue:F2}mm");
+			
+			// 手动触发PropertyChanged事件以通知UI更新
+			OnPropertyChanged(nameof(AllTestData));
+			OnPropertyChanged(nameof(ResistanceTestData));
+			OnPropertyChanged(nameof(HeightTestData));
+			OnPropertyChanged(nameof(DifferenceTestData));
+			OnPropertyChanged(nameof(ResistanceSPCData));
+			OnPropertyChanged(nameof(HeightSPCData));
+			OnPropertyChanged(nameof(DifferenceSPCData));
 		}
 		catch (Exception ex)
 		{
 			_logger?.Error($"添加测试数据失败: {ex.Message}");
+		}
+	}
+
+	/// <summary>
+	/// 保存电阻+高度数据到数据库
+	/// </summary>
+	private void SaveToResistanceHeightDatabase(TestData data)
+	{
+		try
+		{
+			var record = new ResistanceHeightRecord
+			{
+				ProductNumber = data.ProductNumber,
+				ProductModel = data.ProductModel,
+				ResistanceValue = data.ResistanceValue,
+				ResistanceResult = data.ResistanceResult,
+				HeightValue = data.HeightValue,
+				HeightResult = data.HeightResult,
+				OverallResult = data.OverallResult,
+				TestTime = data.TestTime,
+				CreateTime = DateTime.Now
+			};
+
+			_dbClient.Insertable(record).ExecuteCommand();
+			_logger?.Debug($"电阻+高度测试数据已保存到数据库: ID={record.Id}");
+		}
+		catch (Exception ex)
+		{
+			_logger?.Error($"保存电阻+高度数据到数据库失败: {ex.Message}");
+		}
+	}
+
+	/// <summary>
+	/// 保存差值数据到数据库
+	/// </summary>
+	private void SaveToDifferenceDatabase(TestData data)
+	{
+		try
+		{
+			var record = new DifferenceRecord
+			{
+				ProductNumber = data.ProductNumber,
+				ProductModel = data.ProductModel,
+				DifferenceValue = data.DifferenceValue,
+				DifferenceResult = data.DifferenceResult,
+				TestTime = data.TestTime,
+				CreateTime = DateTime.Now
+			};
+
+			_dbClient.Insertable(record).ExecuteCommand();
+			_logger?.Debug($"差值测试数据已保存到数据库: ID={record.Id}");
+		}
+		catch (Exception ex)
+		{
+			_logger?.Error($"保存差值数据到数据库失败: {ex.Message}");
+		}
+	}
+
+	/// <summary>
+	/// 从数据库加载历史数据
+	/// </summary>
+	public void LoadHistoryData(int count = 100)
+	{
+		try
+		{
+			AllTestData.Clear();
+			ResistanceTestData.Clear();
+			HeightTestData.Clear();
+			DifferenceTestData.Clear();
+
+			// 加载电阻+高度数据
+			var resistanceHeightRecords = _dbClient.Queryable<ResistanceHeightRecord>()
+				.OrderByDescending(x => x.TestTime)
+				.Take(count)
+				.ToList();
+
+			foreach (var record in resistanceHeightRecords.OrderBy(x => x.TestTime))
+			{
+				var data = new TestData
+				{
+					ProductNumber = record.ProductNumber,
+					ProductModel = record.ProductModel,
+					ResistanceValue = record.ResistanceValue,
+					ResistanceResult = record.ResistanceResult,
+					HeightValue = record.HeightValue,
+					HeightResult = record.HeightResult,
+					DifferenceValue = 0,
+					DifferenceResult = 0,
+					TestTime = record.TestTime
+				};
+
+				AllTestData.Add(data);
+				
+				if (data.ResistanceResult > 0)
+					ResistanceTestData.Add(data);
+				
+				if (data.HeightResult > 0)
+					HeightTestData.Add(data);
+			}
+
+			// 加载差值数据
+			var differenceRecords = _dbClient.Queryable<DifferenceRecord>()
+				.OrderByDescending(x => x.TestTime)
+				.Take(count)
+				.ToList();
+
+			foreach (var record in differenceRecords.OrderBy(x => x.TestTime))
+			{
+				var data = new TestData
+				{
+					ProductNumber = record.ProductNumber,
+					ProductModel = record.ProductModel,
+					ResistanceValue = 0,
+					ResistanceResult = 0,
+					HeightValue = 0,
+					HeightResult = 0,
+					DifferenceValue = record.DifferenceValue,
+					DifferenceResult = record.DifferenceResult,
+					TestTime = record.TestTime
+				};
+
+				AllTestData.Add(data);
+				DifferenceTestData.Add(data);
+			}
+
+			UpdateStatistics();
+			UpdateSPCData();
+
+			_logger?.Info($"从数据库加载了 {resistanceHeightRecords.Count} 条电阻+高度数据和 {differenceRecords.Count} 条差值数据");
+		}
+		catch (Exception ex)
+		{
+			_logger?.Error($"加载历史数据失败: {ex.Message}");
 		}
 	}
 
@@ -234,7 +433,8 @@ public partial class TestDataCollectionService : ObservableObject
 		ResistanceSPCData.Clear();
 		HeightSPCData.Clear();
 		DifferenceSPCData.Clear();
-		_productCounter = 0;
+		_resistanceHeightCounter = 0;
+		_differenceCounter = 0;
 		Statistics = new TestStatistics();
 		_logger?.Info("已清空所有测试数据");
 	}

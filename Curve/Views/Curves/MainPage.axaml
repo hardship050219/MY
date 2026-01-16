@@ -10,7 +10,7 @@
     <Design.DataContext>
         <curves1:MainPageViewModel />
     </Design.DataContext>
-    
+	
     <Grid>
         <Grid.RowDefinitions>*,*</Grid.RowDefinitions>
         <Grid.ColumnDefinitions>*,*</Grid.ColumnDefinitions>

@@ -3,6 +3,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CurveCollect.APP.Models;
 using CurveCollect.APP.Serives;
+using INET.Tools;
 using ScottPlot;
 using ScottPlot.Avalonia;
 using ZC.IOC;
@@ -159,13 +160,6 @@ public partial class NewMainPageViewModel : ViewModelBase
 	[ObservableProperty]
 	private string maximizedPlotTitle = "";
 
-	public NewMainPageViewModel()
-	{
-		_testDataService = App.Core.IOC.Get<TestDataCollectionService>();
-		InitializePlots();
-		BindDataService();
-	}
-
 	/// <summary>
 	/// 初始化所有图表
 	/// </summary>
@@ -303,12 +297,22 @@ public partial class NewMainPageViewModel : ViewModelBase
 	/// </summary>
 	public AvaPlot GetDifferenceRPlot() => DifferenceRPlot;
 
+	
+	private readonly AppLogger _logger;
 	public NewMainPageViewModel(
+		[Inject(Name = "")] AppLogger _logger,
 		TestDataCollectionService testDataCollectionService)
 	{
 		_testDataService = testDataCollectionService;
+
+		_logger = _logger;
+		_logger?.Info("NewMainPageViewModel 构造函数被调用");
+		_logger?.Info($"TestDataCollectionService 实例: {_testDataService != null}");
+		
 		InitializePlots();
 		BindDataService();
+		
+		_logger?.Info("NewMainPageViewModel 初始化完成");
 	}
 
 	/// <summary>
@@ -316,52 +320,72 @@ public partial class NewMainPageViewModel : ViewModelBase
 	/// </summary>
 	private void BindDataService()
 	{
+		_logger?.Info("开始绑定数据服务");
+		
 		// 绑定测试数据
 		_testDataService.PropertyChanged += (s, e) =>
 		{
+			_logger?.Debug($"TestDataCollectionService PropertyChanged: {e.PropertyName}");
+			
 			if (e.PropertyName == nameof(TestDataCollectionService.ResistanceTestData))
 			{
+				_logger?.Info($"电阻测试数据更新，数量: {_testDataService.ResistanceTestData.Count}");
 				ResistanceTestData = _testDataService.ResistanceTestData;
 				UpdateResistanceMetrics();
+				UpdateResistancePlots();
+				// 更新表格1数据(电阻和高度)
+				UpdateResistanceHeightTableData();
 			}
 			else if (e.PropertyName == nameof(TestDataCollectionService.HeightTestData))
 			{
+				_logger?.Info($"高度测试数据更新，数量: {_testDataService.HeightTestData.Count}");
 				HeightTestData = _testDataService.HeightTestData;
 				UpdateHeightMetrics();
+				UpdateHeightPlots();
+				// 更新表格1数据(电阻和高度)
+				UpdateResistanceHeightTableData();
 			}
 			else if (e.PropertyName == nameof(TestDataCollectionService.DifferenceTestData))
 			{
+				_logger?.Info($"差值测试数据更新，数量: {_testDataService.DifferenceTestData.Count}");
 				DifferenceTestData = _testDataService.DifferenceTestData;
 				UpdateDifferenceMetrics();
+				UpdateDifferencePlots();
+				// 更新表格2数据(差值)
+				DifferenceTableData = new ObservableCollection<TestData>(_testDataService.DifferenceTestData);
 			}
 			else if (e.PropertyName == nameof(TestDataCollectionService.ResistanceSPCData))
 			{
+				_logger?.Debug($"电阻SPC数据更新，数量: {_testDataService.ResistanceSPCData.Count}");
 				ResistanceXBarData = _testDataService.ResistanceSPCData;
 				ResistanceRData = _testDataService.ResistanceSPCData;
+				UpdateResistancePlots();
 			}
 			else if (e.PropertyName == nameof(TestDataCollectionService.HeightSPCData))
 			{
+				_logger?.Debug($"高度SPC数据更新，数量: {_testDataService.HeightSPCData.Count}");
 				HeightXBarData = _testDataService.HeightSPCData;
 				HeightRData = _testDataService.HeightSPCData;
+				UpdateHeightPlots();
 			}
 			else if (e.PropertyName == nameof(TestDataCollectionService.DifferenceSPCData))
 			{
+				_logger?.Debug($"差值SPC数据更新，数量: {_testDataService.DifferenceSPCData.Count}");
 				DifferenceXBarData = _testDataService.DifferenceSPCData;
 				DifferenceRData = _testDataService.DifferenceSPCData;
+				UpdateDifferencePlots();
 			}
 			else if (e.PropertyName == nameof(TestDataCollectionService.Statistics))
 			{
+				_logger?.Debug("统计信息更新");
 				Statistics = _testDataService.Statistics;
 			}
 			else if (e.PropertyName == nameof(TestDataCollectionService.AllTestData))
 			{
-				// 更新表格数据
-				ResistanceHeightTableData = new ObservableCollection<TestData>(
-					_testDataService.AllTestData.Where(x => x.ResistanceResult > 0 || x.HeightResult > 0)
-				);
-				DifferenceTableData = new ObservableCollection<TestData>(
-					_testDataService.AllTestData.Where(x => x.DifferenceResult > 0)
-				);
+				_logger?.Info($"所有测试数据更新，数量: {_testDataService.AllTestData.Count}");
+				// 更新所有表格数据
+				UpdateResistanceHeightTableData();
+				DifferenceTableData = new ObservableCollection<TestData>(_testDataService.DifferenceTestData);
 			}
 		};
 
@@ -376,6 +400,23 @@ public partial class NewMainPageViewModel : ViewModelBase
 		DifferenceXBarData = _testDataService.DifferenceSPCData;
 		DifferenceRData = _testDataService.DifferenceSPCData;
 		Statistics = _testDataService.Statistics;
+		
+		// 初始化表格数据
+		UpdateResistanceHeightTableData();
+		DifferenceTableData = new ObservableCollection<TestData>(_testDataService.DifferenceTestData);
+		
+		_logger?.Info("数据服务绑定完成");
+	}
+
+	/// <summary>
+	/// 更新电阻和高度表格数据
+	/// </summary>
+	private void UpdateResistanceHeightTableData()
+	{
+		// 表格1显示所有有电阻或高度数据的记录
+		ResistanceHeightTableData = new ObservableCollection<TestData>(
+			_testDataService.AllTestData.Where(x => x.ResistanceResult > 0 || x.HeightResult > 0)
+		);
 	}
 
 	/// <summary>
@@ -395,9 +436,6 @@ public partial class NewMainPageViewModel : ViewModelBase
 				? (Statistics.ResistanceOKCount * 100.0 / (Statistics.ResistanceOKCount + Statistics.ResistanceNGCount)) 
 				: 0
 		};
-
-		// 更新图表
-		UpdateResistancePlots();
 	}
 
 	/// <summary>
@@ -417,9 +455,6 @@ public partial class NewMainPageViewModel : ViewModelBase
 				? (Statistics.HeightOKCount * 100.0 / (Statistics.HeightOKCount + Statistics.HeightNGCount)) 
 				: 0
 		};
-
-		// 更新图表
-		UpdateHeightPlots();
 	}
 
 	/// <summary>
@@ -439,9 +474,6 @@ public partial class NewMainPageViewModel : ViewModelBase
 				? (Statistics.DifferenceOKCount * 100.0 / (Statistics.DifferenceOKCount + Statistics.DifferenceNGCount)) 
 				: 0
 		};
-
-		// 更新图表
-		UpdateDifferencePlots();
 	}
 
 	/// <summary>
@@ -449,6 +481,8 @@ public partial class NewMainPageViewModel : ViewModelBase
 	/// </summary>
 	private void UpdateResistancePlots()
 	{
+		_logger?.Debug($"开始更新电阻图表，数据量: {ResistanceTestData.Count}");
+		
 		Dispatcher.UIThread.Post(() =>
 		{
 			// 清空图表
@@ -458,6 +492,7 @@ public partial class NewMainPageViewModel : ViewModelBase
 
 			if (ResistanceTestData.Count == 0)
 			{
+				_logger?.Debug("电阻测试数据为空，跳过绘制");
 				ResistanceMeasurementPlot.Refresh();
 				ResistanceXBarPlot.Refresh();
 				ResistanceRPlot.Refresh();
@@ -469,6 +504,7 @@ public partial class NewMainPageViewModel : ViewModelBase
 			var xs = resistanceValues.Select(x => (double)x.Index).ToArray();
 			var ys = resistanceValues.Select(x => x.Value).ToArray();
 			ResistanceMeasurementPlot.Plot.Add.Scatter(xs, ys);
+			_logger?.Debug($"电阻测量值图绘制完成，点数: {xs.Length}");
 
 			// 绘制XBar图
 			if (ResistanceXBarData.Count > 0)
@@ -483,6 +519,7 @@ public partial class NewMainPageViewModel : ViewModelBase
 					double avg = xbarYs.Average();
 					ResistanceXBarPlot.Plot.Add.HorizontalLine(avg, color: ScottPlot.Color.FromHex("#FF0000"));
 				}
+				_logger?.Debug($"电阻XBar图绘制完成，组数: {xbarXs.Length}");
 			}
 
 			// 绘制R图
@@ -499,11 +536,13 @@ public partial class NewMainPageViewModel : ViewModelBase
 					double avg = rYs.Average();
 					ResistanceRPlot.Plot.Add.HorizontalLine(avg, color: ScottPlot.Color.FromHex("#FF0000"));
 				}
+				_logger?.Debug($"电阻R图绘制完成，组数: {rXs.Length}");
 			}
 
 			ResistanceMeasurementPlot.Refresh();
 			ResistanceXBarPlot.Refresh();
 			ResistanceRPlot.Refresh();
+			_logger?.Info("电阻图表更新完成");
 		});
 	}
 
