@@ -1,4 +1,4 @@
-﻿using AppZC.MgnDu.Core.Models.Enums;
+using AppZC.MgnDu.Core.Models.Enums;
 using CurveCollect.APP.Views.Curves.Model;
 using CurveCollect.APP.Views.SystemConfig;
 using INET.Tools;
@@ -175,9 +175,6 @@ namespace CurveCollect.APP.Views.Curves.helper
            var maxDisplacement  = list.Max(r=>r.X);
            var maxPressure = list.Max(r=>r.Y);
            Coordinates maxPressurePoint = list.OrderByDescending(p => p.Y).First();
-           // 自动匹配支持中文的字体
-           string chineseFont = SKFontManager.Default.MatchCharacter('汉').FamilyName;
-            avaPlot.Plot.Font.Automatic(); //这里面要小写  不能用属性！！！
             // 添加最大压力点的标注
             var marker = plt.Add.Marker(maxPressurePoint.X, maxPressurePoint.Y, color: Colors.Red, size: 10);
             // 添加固定在右上角的注释（像素坐标）
@@ -268,8 +265,6 @@ namespace CurveCollect.APP.Views.Curves.helper
             
             model.MaxDis = maxDisplacement;
             // 自动匹配支持中文的字体
-            string chineseFont = SKFontManager.Default.MatchCharacter('汉').FamilyName;
-            model.AvaPlot.Plot.Font.Automatic(); //这里面要小写  不能用属性！！！
             // 添加最大压力点的标注
             var marker = plt.Add.Marker(maxPressurePoint.X, maxPressurePoint.Y, color: Colors.Red, size: 10);
             // 添加固定在右上角的注释（像素坐标）

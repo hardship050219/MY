@@ -76,7 +76,7 @@ AddView<MainWindow, MainWindowViewModel>();
 #region Curve曲线显示
 AddView<NewMainPage, NewMainPageViewModel>();
 AddView<CurveMainPage, CurveMainPageViewModel>();
-AddView<CurveRecordQueryPage, CurveRecordViewModel>();
+AddView<NewRecordQueryPage, NewRecordQueryViewModel>();  // 新的查询页面
 AddView<SystemConfigPage, SystemConfigViewModel>();
 #endregion
 

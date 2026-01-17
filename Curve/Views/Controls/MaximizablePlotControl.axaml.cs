@@ -136,7 +136,9 @@ namespace CurveCollect.APP.Views.Controls
             {
                 Console.WriteLine($"复制坐标轴设置时发生错误: {ex.Message}");
             }
+
             newPlot.Plot.Font.Automatic();
+            newPlot.Plot.Axes.AutoScale();
             // 刷新图表
             newPlot.Refresh();
             

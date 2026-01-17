@@ -23,7 +23,12 @@ public class SystemConfigModel
     
     public bool IsPrintEnabled { get; set; }
     
-    public CodeMode CodeMode { get; set; } 
+    public CodeMode CodeMode { get; set; }
+    
+    /// <summary>
+    /// SPC控制限配置
+    /// </summary>
+    public SPCConfig SPCConfig { get; set; } = new();
 }
 
 public enum DeviceMode

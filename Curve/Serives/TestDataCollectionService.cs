@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CurveCollect.APP.Models;
+using CurveCollect.APP.Views.SystemConfig;
 using INET.Tools;
 using SqlSugar;
 using ZC;
@@ -19,6 +20,7 @@ public partial class TestDataCollectionService : ObservableObject
 	private int _resistanceHeightCounter = 0; // 电阻+高度设备的产品计数器
 	private int _differenceCounter = 0; // 差值设备的产品计数器
 	private const int SPC_SAMPLE_SIZE = 5; // SPC样本大小
+	private SPCConfig _spcConfig; // SPC配置
 
 	/// <summary>
 	/// 所有测试数据
@@ -75,8 +77,14 @@ public partial class TestDataCollectionService : ObservableObject
 		_logger = logger;
 		_dbClient = dbClient ?? throw new ArgumentNullException(nameof(dbClient));
 		
+		// 加载SPC配置
+		_spcConfig = Global.CurSystemConfig?.SPCConfig ?? new SPCConfig();
+		
 		// 从数据库加载最新的产品序号
 		LoadProductCounter();
+		
+		// 从数据库加载最近的测试数据
+		LoadRecentDataFromDatabase();
 	}
 
 	/// <summary>
@@ -103,6 +111,97 @@ public partial class TestDataCollectionService : ObservableObject
 			_logger?.Error($"加载产品计数器失败: {ex.Message}");
 			_resistanceHeightCounter = 0;
 			_differenceCounter = 0;
+		}
+	}
+
+	/// <summary>
+	/// 从数据库加载最近的测试数据用于初始化显示
+	/// </summary>
+	private void LoadRecentDataFromDatabase()
+	{
+		try
+		{
+			// 计算需要加载多少条数据来生成30组SPC数据
+			const int MAX_SPC_GROUPS = 30;
+			const int RECORDS_PER_GROUP = SPC_SAMPLE_SIZE; // 每组需要的记录数
+			const int MAX_RECORDS_TO_LOAD = MAX_SPC_GROUPS * RECORDS_PER_GROUP; // 最多加载的记录数
+
+			_logger?.Info($"开始从数据库加载最近的测试数据，最多加载 {MAX_RECORDS_TO_LOAD} 条记录");
+
+			// 加载电阻+高度数据
+			var recentResistanceHeightRecords = _dbClient.Queryable<ResistanceHeightRecord>()
+				.OrderByDescending(x => x.TestTime)
+				.Take(MAX_RECORDS_TO_LOAD)
+				.ToList()
+				.OrderBy(x => x.TestTime) // 重新按时间正序排列
+				.ToList();
+
+			// 加载差值数据
+			var recentDifferenceRecords = _dbClient.Queryable<DifferenceRecord>()
+				.OrderByDescending(x => x.TestTime)
+				.Take(MAX_RECORDS_TO_LOAD)
+				.ToList()
+				.OrderBy(x => x.TestTime) // 重新按时间正序排列
+				.ToList();
+
+			_logger?.Info($"从数据库加载了 {recentResistanceHeightRecords.Count} 条电阻+高度记录，{recentDifferenceRecords.Count} 条差值记录");
+
+			// 转换电阻+高度数据
+			foreach (var record in recentResistanceHeightRecords)
+			{
+				var testData = new TestData
+				{
+					ProductNumber = record.ProductNumber,
+					ProductModel = record.ProductModel,
+					ResistanceValue = record.ResistanceValue,
+					ResistanceResult = record.ResistanceResult,
+					HeightValue = record.HeightValue,
+					HeightResult = record.HeightResult,
+					TestTime = record.TestTime,
+					DifferenceValue = 0,
+					DifferenceResult = 0
+				};
+
+				AllTestData.Add(testData);
+				
+				if (testData.ResistanceResult > 0)
+					ResistanceTestData.Add(testData);
+				
+				if (testData.HeightResult > 0)
+					HeightTestData.Add(testData);
+			}
+
+			// 转换差值数据
+			foreach (var record in recentDifferenceRecords)
+			{
+				var testData = new TestData
+				{
+					ProductNumber = record.ProductNumber,
+					ProductModel = record.ProductModel,
+					DifferenceValue = record.DifferenceValue,
+					DifferenceResult = record.DifferenceResult,
+					TestTime = record.TestTime,
+					ResistanceValue = 0,
+					ResistanceResult = 0,
+					HeightValue = 0,
+					HeightResult = 0
+				};
+
+				AllTestData.Add(testData);
+				DifferenceTestData.Add(testData);
+			}
+
+			// 更新统计信息和SPC数据
+			UpdateStatistics();
+			UpdateSPCData();
+
+			_logger?.Info($"数据库数据加载完成，总计 {AllTestData.Count} 条测试数据");
+			_logger?.Info($"电阻数据: {ResistanceTestData.Count} 条，高度数据: {HeightTestData.Count} 条，差值数据: {DifferenceTestData.Count} 条");
+			_logger?.Info($"SPC数据组数 - 电阻: {ResistanceSPCData.Count}，高度: {HeightSPCData.Count}，差值: {DifferenceSPCData.Count}");
+		}
+		catch (Exception ex)
+		{
+			_logger?.Error($"从数据库加载最近数据失败: {ex.Message}");
 		}
 	}
 
@@ -369,26 +468,28 @@ public partial class TestDataCollectionService : ObservableObject
 	{
 		// 电阻SPC数据
 		ResistanceSPCData.Clear();
-		GenerateSPCData(ResistanceTestData.Select(x => x.ResistanceValue).ToList(), ResistanceSPCData);
+		GenerateSPCData(ResistanceTestData.Select(x => x.ResistanceValue).ToList(), ResistanceSPCData, _spcConfig.ResistanceLimits);
 
 		// 高度SPC数据
 		HeightSPCData.Clear();
-		GenerateSPCData(HeightTestData.Select(x => x.HeightValue).ToList(), HeightSPCData);
+		GenerateSPCData(HeightTestData.Select(x => x.HeightValue).ToList(), HeightSPCData, _spcConfig.HeightLimits);
 
 		// 差值SPC数据
 		DifferenceSPCData.Clear();
-		GenerateSPCData(DifferenceTestData.Select(x => x.DifferenceValue).ToList(), DifferenceSPCData);
+		GenerateSPCData(DifferenceTestData.Select(x => x.DifferenceValue).ToList(), DifferenceSPCData, _spcConfig.DifferenceLimits);
 	}
 
 	/// <summary>
 	/// 生成SPC数据
 	/// </summary>
-	private void GenerateSPCData(List<double> values, ObservableCollection<SPCData> spcDataCollection)
+	private void GenerateSPCData(List<double> values, ObservableCollection<SPCData> spcDataCollection, MeasurementLimitsConfig limitsConfig)
 	{
 		if (values.Count == 0)
 			return;
 
 		// 按样本大小分组
+		var tempSPCData = new List<SPCData>();
+		
 		for (int i = 0; i < values.Count; i += SPC_SAMPLE_SIZE)
 		{
 			var sampleGroup = values.Skip(i).Take(SPC_SAMPLE_SIZE).ToList();
@@ -404,39 +505,78 @@ public partial class TestDataCollectionService : ObservableObject
 				Range = sampleGroup.Max() - sampleGroup.Min()
 			};
 
+			tempSPCData.Add(spcData);
+		}
+
+		// 限制最多显示30组数据，保留最新的30组
+		const int MAX_SPC_GROUPS = 30;
+		if (tempSPCData.Count > MAX_SPC_GROUPS)
+		{
+			tempSPCData = tempSPCData.Skip(tempSPCData.Count - MAX_SPC_GROUPS).ToList();
+			
+			// 重新编号，从1开始
+			for (int i = 0; i < tempSPCData.Count; i++)
+			{
+				tempSPCData[i].SampleGroupNumber = i + 1;
+			}
+		}
+
+		// 将数据添加到集合中
+		foreach (var spcData in tempSPCData)
+		{
 			spcDataCollection.Add(spcData);
 		}
 
 		// 计算控制限
-		CalculateControlLimits(spcDataCollection);
+		CalculateControlLimits(spcDataCollection, limitsConfig);
 	}
 
 	/// <summary>
-	/// 计算SPC控制限
+	/// 计算SPC控制限(支持配置)
 	/// </summary>
-	private void CalculateControlLimits(ObservableCollection<SPCData> spcDataCollection)
+	private void CalculateControlLimits(ObservableCollection<SPCData> spcDataCollection, MeasurementLimitsConfig limitsConfig)
 	{
 		if (spcDataCollection.Count == 0)
 			return;
 
-		// SPC常数(样本大小n=5)
-		const double A2 = 0.577;  // XBar图控制限系数
-		const double D3 = 0.0;    // R图下控制限系数
-		const double D4 = 2.114;  // R图上控制限系数
+		// 根据配置模式决定使用计算值还是手动值
+		double xBarCL, xBarUCL, xBarLCL;
+		double rCL, rUCL, rLCL;
 
-		// 计算XBar的平均值(中心线CL)
-		double xBarCL = spcDataCollection.Average(x => x.XBar);
+		// XBar图控制限
+		if (limitsConfig.XBarMode == ControlLimitMode.ManualSet && 
+		    limitsConfig.XBarCL.HasValue)
+		{
+			// 使用手动设置的值
+			xBarCL = limitsConfig.XBarCL.Value;
+			xBarUCL = limitsConfig.XBarUCL ?? xBarCL;
+			xBarLCL = limitsConfig.XBarLCL ?? xBarCL;
+		}
+		else
+		{
+			// 自动计算
+			xBarCL = spcDataCollection.Average(x => x.XBar);
+			double rAvg = spcDataCollection.Average(x => x.Range);
+			xBarUCL = xBarCL + _spcConfig.A2 * rAvg;
+			xBarLCL = xBarCL - _spcConfig.A2 * rAvg;
+		}
 
-		// 计算R的平均值(中心线CL)
-		double rCL = spcDataCollection.Average(x => x.Range);
-
-		// 计算XBar图的控制限
-		double xBarUCL = xBarCL + A2 * rCL;
-		double xBarLCL = xBarCL - A2 * rCL;
-
-		// 计算R图的控制限
-		double rUCL = D4 * rCL;
-		double rLCL = D3 * rCL;
+		// R图控制限
+		if (limitsConfig.RMode == ControlLimitMode.ManualSet && 
+		    limitsConfig.RCL.HasValue)
+		{
+			// 使用手动设置的值
+			rCL = limitsConfig.RCL.Value;
+			rUCL = limitsConfig.RUCL ?? rCL;
+			rLCL = limitsConfig.RLCL ?? rCL;
+		}
+		else
+		{
+			// 自动计算
+			rCL = spcDataCollection.Average(x => x.Range);
+			rUCL = _spcConfig.D4 * rCL;
+			rLCL = _spcConfig.D3 * rCL;
+		}
 
 		// 为每个SPC数据点设置控制限
 		foreach (var spcData in spcDataCollection)
@@ -456,6 +596,45 @@ public partial class TestDataCollectionService : ObservableObject
 		}
 
 		_logger?.Debug($"控制限计算完成: XBar CL={xBarCL:F4}, UCL={xBarUCL:F4}, LCL={xBarLCL:F4}; R CL={rCL:F4}, UCL={rUCL:F4}, LCL={rLCL:F4}");
+	}
+
+	/// <summary>
+	/// 更新SPC配置并重新计算控制限
+	/// </summary>
+	public void UpdateSPCConfig(SPCConfig config)
+	{
+		_spcConfig = config;
+		_logger?.Info("SPC配置已更新,重新计算控制限");
+		RecalculateAllControlLimits();
+	}
+
+	/// <summary>
+	/// 重新计算所有控制限
+	/// </summary>
+	private void RecalculateAllControlLimits()
+	{
+		// 重新计算电阻SPC数据
+		if (ResistanceSPCData.Count > 0)
+		{
+			CalculateControlLimits(ResistanceSPCData, _spcConfig.ResistanceLimits);
+			OnPropertyChanged(nameof(ResistanceSPCData));
+		}
+
+		// 重新计算高度SPC数据
+		if (HeightSPCData.Count > 0)
+		{
+			CalculateControlLimits(HeightSPCData, _spcConfig.HeightLimits);
+			OnPropertyChanged(nameof(HeightSPCData));
+		}
+
+		// 重新计算差值SPC数据
+		if (DifferenceSPCData.Count > 0)
+		{
+			CalculateControlLimits(DifferenceSPCData, _spcConfig.DifferenceLimits);
+			OnPropertyChanged(nameof(DifferenceSPCData));
+		}
+
+		_logger?.Info("所有控制限重新计算完成");
 	}
 
 	/// <summary>

@@ -25,7 +25,7 @@ public partial class CurveMainPageViewModel : ViewModelBase
 	
 	public CurveMainPageViewModel(
 		[Inject(Name = "CurveMainPageViewModel")]AppLogger logger,
-		CurveRecordViewModel curveRecordViewModel,
+		NewRecordQueryViewModel newRecordQueryViewModel,
 		NewMainPageViewModel mainPageViewModel,
 		LogViewModel logViewModel,
 		SystemConfigViewModel systemConfigViewModel
@@ -34,7 +34,7 @@ public partial class CurveMainPageViewModel : ViewModelBase
 		_logger = logger;
 		LogViewModel = logViewModel;
 	    MainPageView = mainPageViewModel;
-        CurCurveRecordViewModel = curveRecordViewModel;
+	    CurCurveRecordViewModel = newRecordQueryViewModel;
         SystemConfigViewModel = systemConfigViewModel;
         ShowMian();
     }
@@ -94,7 +94,7 @@ public partial class CurveMainPageViewModel : ViewModelBase
 	[ObservableProperty] private string title = "数据采集监控软件";
 	
 	[ObservableProperty]
-    private CurveRecordViewModel curCurveRecordViewModel;
+    private NewRecordQueryViewModel curCurveRecordViewModel;
 	
 	[NotifyPropertyChangedFor(nameof(CurMainContent))]
     [ObservableProperty]
@@ -107,7 +107,7 @@ public partial class CurveMainPageViewModel : ViewModelBase
 		    var vm = CurMainViewModel;
 		    return vm switch
 		    {
-			    CurveRecordViewModel => CurCurveRecordViewModel,
+			    NewRecordQueryViewModel => CurCurveRecordViewModel,
 			    NewMainPageViewModel=> MainPageView,
 			    SystemConfig.SystemConfigViewModel => SystemConfigViewModel,
 			    Views.Curves.CustomCtrl.LogViewModel =>LogViewModel,

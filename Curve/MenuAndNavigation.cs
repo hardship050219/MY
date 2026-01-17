@@ -3,6 +3,7 @@ using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using CurveCollect.APP.Views;
+using CurveCollect.APP.Views.Curves;
 using CurveCollect.APP.Views.SystemConfig;
 using ZC.IOC;
 using CurveMainPageViewModel = CurveCollect.APP.Views.MainCurveView.CurveMainPageViewModel;
@@ -23,6 +24,7 @@ public static class MenuKeys
 	public const string DeviceManage = "DeviceManage";
 	public const string CurveMain = "CurveMain";
 	public const string CurveJudgePage = "CurveJudgePage";
+	public const string NewRecordQuery = "NewRecordQuery";  // 新的查询页面
 	
 	public const string SystemConfigPage = "SystemConfigPage";
 	
@@ -63,7 +65,7 @@ public class MenuAndNavigationViewModel : ViewModelBase
 			Header = "数据", Children = new ObservableCollection<MenuItemViewModel>
 			{
 				new() { Header = "数据分析", Key = MenuKeys.Undefined },
-				new() { Header = "数据查询", Key = MenuKeys.Undefined, Status = "WIP" },
+				new() { Header = "数据查询", Key = MenuKeys.NewRecordQuery, Status = "New" },
 			}
 		},
 		new()
@@ -99,6 +101,7 @@ public class MenuAndNavigationViewModel : ViewModelBase
 				MenuKeys.Service => ioc.Get<ServiceMangerViewModel>(),
 				MenuKeys.CurveMain => ioc.Get<CurveMainPageViewModel>(),
 				MenuKeys.SystemConfigPage =>ioc.Get<SystemConfigViewModel>(),
+				MenuKeys.NewRecordQuery => ioc.Get<NewRecordQueryViewModel>(),  // 新的查询页面
 				_ => null
 			};
 			ContentChanged?.Invoke(content!);

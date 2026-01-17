@@ -102,7 +102,7 @@ namespace CurveCollect.APP.Serives.Base;
 				
 				await	Plc.WriteAsync(PlcAddress.EleResValue, resValue);
 
-			   await	Plc.WriteAsync(PlcAddress.EleTriggerSignal, 0);
+			   await	Plc.WriteAsync(PlcAddress.EleTriggerSignal, 2);
 			   await	Plc.WriteAsync(PlcAddress.EleTriggerReset, 1);
 			   Logger.Debug("复位电测测试触发信号");
 			}
@@ -150,7 +150,7 @@ namespace CurveCollect.APP.Serives.Base;
 
 				Logger.Debug("复位电阻结果采集信号");
 				
-				await Plc.WriteAsync(PlcAddress.EleResultSignal, 0);
+				await Plc.WriteAsync(PlcAddress.EleResultSignal, 2);
 				await Plc.WriteAsync(PlcAddress.EleResultReset, 1);
 			}
 			
@@ -191,7 +191,7 @@ namespace CurveCollect.APP.Serives.Base;
 
 				Logger.Debug("复位差值结果采集信号");
 				
-				await Plc.WriteAsync(PlcAddress.DiffCollectSignal, 0);
+				await Plc.WriteAsync(PlcAddress.DiffCollectSignal, 2);
 				await Plc.WriteAsync(PlcAddress.DiffCollectReset, 1);
 			}
 

@@ -24,13 +24,13 @@
 		       Grid.Column="0"
 		       Width="64"
 		       Margin="0,0,16,0"
-		       Source="/Assets/Icons/simitch.jpg">
+		       Source="/Assets/logo.ico">
 		</Image>
 		<StackPanel Grid.Row="0" Grid.Column="1">
 			<TextBlock
 				Classes="H2"
 				Theme="{DynamicResource TitleTextBlock}" />
-			<TextBlock FontWeight="Bold" Text="Suzhou ShiMiTe Intelligent Technology" />
+			<TextBlock FontWeight="Bold" Text="苏州中昌智能科技有限公司" />
 		</StackPanel>
 		<ProgressBar
 			Grid.Row="1"

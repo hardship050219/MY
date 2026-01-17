@@ -1,0 +1,113 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ursa="clr-namespace:Ursa.Controls;assembly=Ursa"
+             xmlns:curves="clr-namespace:CurveCollect.APP.Views.Curves"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
+             x:DataType="curves:NewRecordQueryViewModel"
+             x:Class="CurveCollect.APP.Views.Curves.NewRecordQueryPage">
+
+    <Design.DataContext>
+        <curves:NewRecordQueryViewModel />
+    </Design.DataContext>
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="10" Background="#F5F5F5">
+        
+        <!-- 标题栏 -->
+        <Border Grid.Row="0" Background="#FFFFFF" BorderBrush="#CCCCCC" BorderThickness="0,0,0,1" Padding="15,10" Margin="0,0,0,10">
+            <TextBlock Text="数据查询" FontSize="18" FontWeight="Bold" Foreground="#333333"/>
+        </Border>
+
+        <!-- 查询条件 -->
+        <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="#CCCCCC" BorderThickness="1" Padding="15" Margin="0,0,0,10">
+            <StackPanel Orientation="Vertical" Spacing="15">
+                <StackPanel Orientation="Horizontal" Spacing="20">
+                    <TextBlock Text="起始时间：" VerticalAlignment="Center" FontWeight="SemiBold" Width="80"/>
+                    <ursa:DateTimePicker SelectedDate="{Binding StartTime}" DisplayFormat="yyyy-MM-dd HH:mm:ss" Width="200" />
+
+                    <TextBlock Text="结束时间：" VerticalAlignment="Center" FontWeight="SemiBold" Width="80"/>
+                    <ursa:DateTimePicker SelectedDate="{Binding EndTime}" DisplayFormat="yyyy-MM-dd HH:mm:ss" Width="200" />
+
+                    <TextBlock Text="结果类型：" VerticalAlignment="Center" FontWeight="SemiBold" Width="80"/>
+                    <ComboBox ItemsSource="{Binding ResultTypes}" SelectedItem="{Binding SelectedResultType}" Width="120" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Spacing="15">
+                    <Button Content="🔍 查询" Command="{Binding QueryCommand}" Width="100" Height="35" 
+                            Background="#4CAF50" Foreground="White" FontWeight="Bold"
+                            IsEnabled="{Binding !IsQuerying}"/>
+                    <Button Content="🧹 清空" Command="{Binding ClearCommand}" Width="100" Height="35"
+                            Background="#FF9800" Foreground="White" FontWeight="Bold"/>
+                    <Button Content="📤 导出" Command="{Binding ExportCommand}" Width="100" Height="35"
+                            Background="#2196F3" Foreground="White" FontWeight="Bold"/>
+                    
+                    <TextBlock Text="{Binding QueryStatusText}" VerticalAlignment="Center" 
+                               Foreground="#666666" FontStyle="Italic" Margin="20,0,0,0"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- 数据表格区域 -->
+        <Border Grid.Row="2" Background="#FFFFFF" BorderBrush="#CCCCCC" BorderThickness="1" Padding="10">
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,*">
+                <!-- 表格标题 -->
+                <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" 
+                           Text="测试结果数据" FontSize="16" FontWeight="Bold" 
+                           Foreground="#333333" Margin="0,0,0,15" HorizontalAlignment="Center"/>
+                
+                <!-- 表格1：电阻和高度 -->
+                <Border Grid.Row="1" Grid.Column="0" BorderBrush="#DDDDDD" BorderThickness="1" Margin="0,0,5,0">
+                    <StackPanel Orientation="Vertical" Margin="5">
+                        <TextBlock Text="电阻和高度测试结果" FontSize="14" FontWeight="Bold" 
+                                   Margin="0,0,0,10" Foreground="#2196F3"/>
+                        <DataGrid ItemsSource="{Binding ResistanceHeightTableData}" 
+                                  AutoGenerateColumns="False" Height="500" 
+                                  GridLinesVisibility="All" HeadersVisibility="Column"
+                                  CanUserResizeColumns="True" CanUserSortColumns="True">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="序号" Binding="{Binding ProductNumber}" Width="80"/>
+                                <DataGridTextColumn Header="型号" Binding="{Binding ProductModel}" Width="120"/>
+                                <DataGridTextColumn Header="电阻(MΩ)" Binding="{Binding ResistanceValue, StringFormat=F4}" Width="100"/>
+                                <DataGridTextColumn Header="高度(mm)" Binding="{Binding HeightValue, StringFormat=F4}" Width="100"/>
+                                <DataGridTextColumn Header="测试结果" Binding="{Binding ResultText}" Width="80"/>
+                                <DataGridTextColumn Header="测试时间" Binding="{Binding TestTime, StringFormat=yyyy-MM-dd HH:mm:ss}" Width="150"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 表格2：差值 -->
+                <Border Grid.Row="1" Grid.Column="1" BorderBrush="#DDDDDD" BorderThickness="1" Margin="5,0,0,0">
+                    <StackPanel Orientation="Vertical" Margin="5">
+                        <TextBlock Text="差值测试结果" FontSize="14" FontWeight="Bold" 
+                                   Margin="0,0,0,10" Foreground="#FF9800"/>
+                        <DataGrid ItemsSource="{Binding DifferenceTableData}" 
+                                  AutoGenerateColumns="False" Height="500"
+                                  GridLinesVisibility="All" HeadersVisibility="Column"
+                                  CanUserResizeColumns="True" CanUserSortColumns="True">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="序号" Binding="{Binding ProductNumber}" Width="80"/>
+                                <DataGridTextColumn Header="型号" Binding="{Binding ProductModel}" Width="120"/>
+                                <DataGridTextColumn Header="差值(mm)" Binding="{Binding DifferenceValue, StringFormat=F4}" Width="100"/>
+                                <DataGridTextColumn Header="测试结果" Binding="{Binding ResultText}" Width="80"/>
+                                <DataGridTextColumn Header="测试时间" Binding="{Binding TestTime, StringFormat=yyyy-MM-dd HH:mm:ss}" Width="150"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- 状态栏 -->
+        <Border Grid.Row="3" Background="#F0F0F0" BorderBrush="#CCCCCC" BorderThickness="0,1,0,0" Padding="15,8" Margin="0,10,0,0">
+            <StackPanel Orientation="Horizontal" Spacing="20">
+                <TextBlock Text="{Binding ResistanceHeightTableData.Count, StringFormat='电阻高度数据: {0} 条'}" 
+                           Foreground="#2196F3" FontWeight="SemiBold"/>
+                <TextBlock Text="{Binding DifferenceTableData.Count, StringFormat='差值数据: {0} 条'}" 
+                           Foreground="#FF9800" FontWeight="SemiBold"/>
+                <TextBlock Text="{Binding QueryStatusText}" Foreground="#666666"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

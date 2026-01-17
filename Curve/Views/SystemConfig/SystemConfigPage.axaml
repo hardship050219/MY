@@ -4,12 +4,10 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              xmlns:config="clr-namespace:CurveCollect.APP.Views.SystemConfig"
-             xmlns:customUi="clr-namespace:DocumentFormat.OpenXml.Office2010.CustomUI;assembly=DocumentFormat.OpenXml"
              xmlns:converter="clr-namespace:CurveCollect.APP.Converter"
              x:CompileBindings="True"
              x:DataType="config:SystemConfigViewModel"
              x:Class="CurveCollect.APP.Views.SystemConfig.SystemConfigPage">
-
 	<UserControl.Resources>
 		<converter:SelectedBackgroundConverter x:Key="SelectedBackgroundConverter" />
 	</UserControl.Resources>
@@ -21,11 +19,7 @@
 				<Setter Property="Background" Value="CornflowerBlue"/>
 				<Setter Property="Width" Value="20"/>
 			</Style>
-			<!--<Style Selector="ScrollBar">
-				<Setter Property="Background" Value="Red"/>
-			</Style>-->
 		</UserControl.Styles>
-
 	<Grid>
 		<TabControl>
 			<!-- 通讯配置 -->
@@ -78,172 +72,6 @@
 								         HorizontalAlignment="Left" />
 							</Grid>
 						</Border>
-
-
-						<!-- 扫码配置 -->
-						<TextBlock Text="扫码配置"
-						           FontSize="16"
-						           FontWeight="Bold"
-						           Foreground="#444"
-						           Margin="0,0,0,0" />
-
-						<!-- 内容区域 -->
-						<Border Background="#F8F8F8"
-						        BorderBrush="#CCC"
-						        BorderThickness="1"
-						        CornerRadius="6"
-						        Padding="10">
-							<StackPanel Spacing="16">
-
-								<!-- 启用扫码功能 + 扫码类型 -->
-								<StackPanel>
-									<CheckBox Content="启用扫码功能"
-									          FontSize="14"
-									          FontWeight="SemiBold"
-									          IsChecked="{Binding IsScanEnabled,Mode=TwoWay}" />
-
-									<StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
-										<TextBlock Text="扫码枪类型" VerticalAlignment="Center" FontSize="13" />
-										<ComboBox ItemsSource="{Binding ScannerTypeList}"
-										          SelectedItem="{Binding SelectedScannerType}"
-										          Width="200" />
-									</StackPanel>
-								</StackPanel>
-
-								<!-- 串口配置 -->
-								<Border Background="#F3F3F3" CornerRadius="6" Padding="10"
-								        BorderBrush="#DDD" BorderThickness="1"
-								        IsVisible="{Binding IsSerialScanner, Mode=TwoWay}">
-									<Grid ColumnSpacing="12" RowSpacing="10">
-										<Grid.ColumnDefinitions>
-											<ColumnDefinition Width="Auto" />
-											<ColumnDefinition Width="*" />
-										</Grid.ColumnDefinitions>
-
-										<Grid.RowDefinitions>
-											<RowDefinition Height="Auto" />
-											<RowDefinition Height="Auto" />
-										</Grid.RowDefinitions>
-
-										<TextBlock Text="串口名称" Grid.Row="0" Grid.Column="0"
-										           VerticalAlignment="Center" />
-										<TextBox Text="{Binding SerialPortName}" Grid.Row="0" Grid.Column="1"
-										         Width="120" />
-
-										<TextBlock Text="波特率" Grid.Row="1" Grid.Column="0"
-										           VerticalAlignment="Center" />
-										<TextBox Text="{Binding BaudRate}" Grid.Row="1" Grid.Column="1"
-										         Width="120" />
-									</Grid>
-								</Border>
-
-								<!-- 网口配置 -->
-								<Border Background="#F3F3F3" CornerRadius="6" Padding="10"
-								        BorderBrush="#DDD" BorderThickness="1"
-								        IsVisible="{Binding IsTcpScanner, Mode=TwoWay}">
-									<Grid ColumnSpacing="12" RowSpacing="10">
-										<Grid.ColumnDefinitions>
-											<ColumnDefinition Width="Auto" />
-											<ColumnDefinition Width="*" />
-										</Grid.ColumnDefinitions>
-
-										<Grid.RowDefinitions>
-											<RowDefinition Height="Auto" />
-											<RowDefinition Height="Auto" />
-											<RowDefinition Height="Auto" />
-											<RowDefinition Height="Auto" />
-										</Grid.RowDefinitions>
-
-										<TextBlock Text="扫码枪IP地址" Grid.Row="0" Grid.Column="0"
-										           VerticalAlignment="Center" />
-										<TextBox Text="{Binding TcpScannerIp}" Grid.Row="0" Grid.Column="1"
-										         Width="180" />
-
-										<TextBlock Text="端口号" Grid.Row="1" Grid.Column="0"
-										           VerticalAlignment="Center" />
-										<TextBox Text="{Binding TcpScannerPort}" Grid.Row="1" Grid.Column="1"
-										         Width="100" />
-
-										<TextBlock Text="触发命令" Grid.Row="2" Grid.Column="0"
-										           VerticalAlignment="Center" />
-										<TextBox Text="{Binding TriggerCommand}" Grid.Row="2" Grid.Column="1"
-										         Width="200" />
-
-										<TextBlock Text="最大重试次数" Grid.Row="3" Grid.Column="0"
-										           VerticalAlignment="Center" />
-										<NumericUpDown Value="{Binding RetryCount}" Minimum="0" Maximum="10"
-										               Width="100" Grid.Row="3" Grid.Column="1" />
-									</Grid>
-								</Border>
-
-							</StackPanel>
-						</Border>
-						<TextBlock Text="打印配置"
-						           FontSize="16"
-						           FontWeight="Bold"
-						           Foreground="#444"
-						           Margin="0,0,0,10" />
-						<Border Background="#F8F8F8"
-						        BorderBrush="#CCC"
-						        BorderThickness="1"
-						        CornerRadius="6"
-						        Padding="10">
-							<StackPanel Spacing="10">
-								<CheckBox Content="启用打印功能" FontWeight="SemiBold"
-								          IsChecked="{Binding IsPrintEnabled,Mode=TwoWay}" />
-							</StackPanel>
-						</Border>
-
-						<StackPanel Orientation="Vertical" Spacing="12" Margin="0,10">
-							<TextBlock Text="操作模式选择"
-							           FontSize="16"
-							           FontWeight="Bold"
-							           Margin="0,0,0,8" />
-
-							<Border Background="#F8F8F8"
-							        BorderBrush="#CCC"
-							        BorderThickness="1"
-							        CornerRadius="6"
-							        Padding="10">
-								<StackPanel Orientation="Horizontal" Spacing="20" Margin="20,5">
-									<RadioButton Content="打码模式"
-									             IsChecked="{Binding IsCodingSelected, Mode=TwoWay}"
-									             GroupName="OperationMode"
-									             FontSize="14"
-									             FontWeight="Bold"
-									             Padding="6"
-									             Background="{Binding IsCodingSelected, Converter={StaticResource SelectedBackgroundConverter}}" />
-
-									<RadioButton Content="扫码模式"
-									             IsChecked="{Binding IsScanningSelected, Mode=TwoWay}"
-									             GroupName="OperationMode"
-									             FontWeight="Bold"
-									             FontSize="14"
-									             Padding="6"
-									             Background="{Binding IsScanningSelected, Converter={StaticResource SelectedBackgroundConverter}}" />
-								</StackPanel>
-							</Border>
-
-						</StackPanel>
-
-
-						<!-- 压机选择 -->
-						<TextBlock Text="压机选择"
-						           FontSize="16"
-						           FontWeight="Bold"
-						           Foreground="#444"
-						           Margin="0,0,0,10" />
-						<Border Background="#F8F8F8"
-						        BorderBrush="#CCC"
-						        BorderThickness="1"
-						        CornerRadius="6"
-						        Padding="10">
-							<StackPanel Orientation="Horizontal" Spacing="6">
-								<TextBlock Text="压头模式" FontWeight="SemiBold" VerticalAlignment="Center" />
-								<ComboBox ItemsSource="{Binding DeviceModes}" SelectedItem="{Binding WorkMode}" Width="180" />
-							</StackPanel>
-						</Border>
-
 						<!-- 保存按钮 -->
 						<StackPanel Orientation="Horizontal" Spacing="6">
 							<TextBlock Text="程序最后修改时间:"  VerticalAlignment="Center" />
@@ -261,7 +89,324 @@
 						
 					</StackPanel>
 				</ScrollViewer>
-
+			</TabItem>
+			<!-- SPC控制限配置 -->
+			<TabItem Header="SPC控制限配置">
+				<ScrollViewer VerticalScrollBarVisibility="Visible">
+					<StackPanel Margin="20,5" Spacing="15">
+						
+						<!-- SPC常数配置 -->
+						<TextBlock Text="SPC常数配置 (样本大小n=5)"
+						           FontSize="16"
+						           FontWeight="Bold"
+						           Foreground="#444" />
+						<Border Background="#F8F8F8"
+						        BorderBrush="#CCC"
+						        BorderThickness="1"
+						        CornerRadius="6"
+						        Padding="12">
+							<Grid ColumnSpacing="16" RowSpacing="12">
+								<Grid.ColumnDefinitions>
+									<ColumnDefinition Width="Auto" />
+									<ColumnDefinition Width="150" />
+									<ColumnDefinition Width="Auto" />
+									<ColumnDefinition Width="150" />
+									<ColumnDefinition Width="Auto" />
+									<ColumnDefinition Width="150" />
+								</Grid.ColumnDefinitions>
+								
+								<TextBlock Text="A2系数" Grid.Column="0" VerticalAlignment="Center" FontWeight="SemiBold" />
+								<NumericUpDown Value="{Binding SpcA2}" Grid.Column="1" 
+								               Minimum="0" Maximum="10" Increment="0.001" FormatString="F3" />
+								
+								<TextBlock Text="D3系数" Grid.Column="2" VerticalAlignment="Center" FontWeight="SemiBold" Margin="10,0,0,0" />
+								<NumericUpDown Value="{Binding SpcD3}" Grid.Column="3" 
+								               Minimum="0" Maximum="10" Increment="0.001" FormatString="F3" />
+								
+								<TextBlock Text="D4系数" Grid.Column="4" VerticalAlignment="Center" FontWeight="SemiBold" Margin="10,0,0,0" />
+								<NumericUpDown Value="{Binding SpcD4}" Grid.Column="5" 
+								               Minimum="0" Maximum="10" Increment="0.001" FormatString="F3" />
+							</Grid>
+						</Border>
+						
+						<!-- 电阻控制限配置 -->
+						<TextBlock Text="电阻控制限配置"
+						           FontSize="16"
+						           FontWeight="Bold"
+						           Foreground="#444"
+						           Margin="0,10,0,0" />
+						<Border Background="#F8F8F8"
+						        BorderBrush="#CCC"
+						        BorderThickness="1"
+						        CornerRadius="6"
+						        Padding="12">
+							<StackPanel Spacing="12">
+								<!-- XBar图配置 -->
+								<TextBlock Text="XBar图控制限" FontWeight="SemiBold" FontSize="14" />
+								<Grid ColumnSpacing="12" RowSpacing="8">
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="120" />
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="120" />
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="120" />
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="120" />
+									</Grid.ColumnDefinitions>
+									
+									<TextBlock Text="模式" Grid.Column="0" VerticalAlignment="Center" />
+									<ComboBox Grid.Column="1" SelectedIndex="{Binding ResistanceXBarMode}">
+										<ComboBoxItem>自动计算</ComboBoxItem>
+										<ComboBoxItem>手动设置</ComboBoxItem>
+									</ComboBox>
+									
+									<TextBlock Text="CL" Grid.Column="2" VerticalAlignment="Center" Margin="10,0,0,0" />
+									<NumericUpDown Value="{Binding ResistanceXBarCL}" Grid.Column="3" 
+									               IsEnabled="{Binding IsResistanceXBarManual}"
+									               Increment="0.01" FormatString="F4" />
+									
+									<TextBlock Text="UCL" Grid.Column="4" VerticalAlignment="Center" Margin="10,0,0,0" />
+									<NumericUpDown Value="{Binding ResistanceXBarUCL}" Grid.Column="5" 
+									               IsEnabled="{Binding IsResistanceXBarManual}"
+									               Increment="0.01" FormatString="F4" />
+									
+									<TextBlock Text="LCL" Grid.Column="6" VerticalAlignment="Center" Margin="10,0,0,0" />
+									<NumericUpDown Value="{Binding ResistanceXBarLCL}" Grid.Column="7" 
+									               IsEnabled="{Binding IsResistanceXBarManual}"
+									               Increment="0.01" FormatString="F4" />
+								</Grid>
+								
+								<!-- R图配置 -->
+								<TextBlock Text="R图控制限" FontWeight="SemiBold" FontSize="14" Margin="0,10,0,0" />
+								<Grid ColumnSpacing="12" RowSpacing="8">
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="120" />
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="120" />
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="120" />
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="120" />
+									</Grid.ColumnDefinitions>
+									
+									<TextBlock Text="模式" Grid.Column="0" VerticalAlignment="Center" />
+									<ComboBox Grid.Column="1" SelectedIndex="{Binding ResistanceRMode}">
+										<ComboBoxItem>自动计算</ComboBoxItem>
+										<ComboBoxItem>手动设置</ComboBoxItem>
+									</ComboBox>
+									
+									<TextBlock Text="CL" Grid.Column="2" VerticalAlignment="Center" Margin="10,0,0,0" />
+									<NumericUpDown Value="{Binding ResistanceRCL}" Grid.Column="3" 
+									               IsEnabled="{Binding IsResistanceRManual}"
+									               Increment="0.01" FormatString="F4" />
+									
+									<TextBlock Text="UCL" Grid.Column="4" VerticalAlignment="Center" Margin="10,0,0,0" />
+									<NumericUpDown Value="{Binding ResistanceRUCL}" Grid.Column="5" 
+									               IsEnabled="{Binding IsResistanceRManual}"
+									               Increment="0.01" FormatString="F4" />
+									
+									<TextBlock Text="LCL" Grid.Column="6" VerticalAlignment="Center" Margin="10,0,0,0" />
+									<NumericUpDown Value="{Binding ResistanceRLCL}" Grid.Column="7" 
+									               IsEnabled="{Binding IsResistanceRManual}"
+									               Increment="0.01" FormatString="F4" />
+								</Grid>
+							</StackPanel>
+						</Border>
+						
+						<!-- 高度控制限配置 -->
+						<TextBlock Text="高度控制限配置"
+						           FontSize="16"
+						           FontWeight="Bold"
+						           Foreground="#444"
+						           Margin="0,10,0,0" />
+						<Border Background="#F8F8F8"
+						        BorderBrush="#CCC"
+						        BorderThickness="1"
+						        CornerRadius="6"
+						        Padding="12">
+							<StackPanel Spacing="12">
+								<!-- XBar图配置 -->
+								<TextBlock Text="XBar图控制限" FontWeight="SemiBold" FontSize="14" />
+								<Grid ColumnSpacing="12" RowSpacing="8">
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="120" />
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="120" />
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="120" />
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="120" />
+									</Grid.ColumnDefinitions>
+									
+									<TextBlock Text="模式" Grid.Column="0" VerticalAlignment="Center" />
+									<ComboBox Grid.Column="1" SelectedIndex="{Binding HeightXBarMode}">
+										<ComboBoxItem>自动计算</ComboBoxItem>
+										<ComboBoxItem>手动设置</ComboBoxItem>
+									</ComboBox>
+									
+									<TextBlock Text="CL" Grid.Column="2" VerticalAlignment="Center" Margin="10,0,0,0" />
+									<NumericUpDown Value="{Binding HeightXBarCL}" Grid.Column="3" 
+									               IsEnabled="{Binding IsHeightXBarManual}"
+									               Increment="0.01" FormatString="F4" />
+									
+									<TextBlock Text="UCL" Grid.Column="4" VerticalAlignment="Center" Margin="10,0,0,0" />
+									<NumericUpDown Value="{Binding HeightXBarUCL}" Grid.Column="5" 
+									               IsEnabled="{Binding IsHeightXBarManual}"
+									               Increment="0.01" FormatString="F4" />
+									
+									<TextBlock Text="LCL" Grid.Column="6" VerticalAlignment="Center" Margin="10,0,0,0" />
+									<NumericUpDown Value="{Binding HeightXBarLCL}" Grid.Column="7" 
+									               IsEnabled="{Binding IsHeightXBarManual}"
+									               Increment="0.01" FormatString="F4" />
+								</Grid>
+								
+								<!-- R图配置 -->
+								<TextBlock Text="R图控制限" FontWeight="SemiBold" FontSize="14" Margin="0,10,0,0" />
+								<Grid ColumnSpacing="12" RowSpacing="8">
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="120" />
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="120" />
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="120" />
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="120" />
+									</Grid.ColumnDefinitions>
+									
+									<TextBlock Text="模式" Grid.Column="0" VerticalAlignment="Center" />
+									<ComboBox Grid.Column="1" SelectedIndex="{Binding HeightRMode}">
+										<ComboBoxItem>自动计算</ComboBoxItem>
+										<ComboBoxItem>手动设置</ComboBoxItem>
+									</ComboBox>
+									
+									<TextBlock Text="CL" Grid.Column="2" VerticalAlignment="Center" Margin="10,0,0,0" />
+									<NumericUpDown Value="{Binding HeightRCL}" Grid.Column="3" 
+									               IsEnabled="{Binding IsHeightRManual}"
+									               Increment="0.01" FormatString="F4" />
+									
+									<TextBlock Text="UCL" Grid.Column="4" VerticalAlignment="Center" Margin="10,0,0,0" />
+									<NumericUpDown Value="{Binding HeightRUCL}" Grid.Column="5" 
+									               IsEnabled="{Binding IsHeightRManual}"
+									               Increment="0.01" FormatString="F4" />
+									
+									<TextBlock Text="LCL" Grid.Column="6" VerticalAlignment="Center" Margin="10,0,0,0" />
+									<NumericUpDown Value="{Binding HeightRLCL}" Grid.Column="7" 
+									               IsEnabled="{Binding IsHeightRManual}"
+									               Increment="0.01" FormatString="F4" />
+								</Grid>
+							</StackPanel>
+						</Border>
+						
+						<!-- 差值控制限配置 -->
+						<TextBlock Text="差值控制限配置"
+						           FontSize="16"
+						           FontWeight="Bold"
+						           Foreground="#444"
+						           Margin="0,10,0,0" />
+						<Border Background="#F8F8F8"
+						        BorderBrush="#CCC"
+						        BorderThickness="1"
+						        CornerRadius="6"
+						        Padding="12">
+							<StackPanel Spacing="12">
+								<!-- XBar图配置 -->
+								<TextBlock Text="XBar图控制限" FontWeight="SemiBold" FontSize="14" />
+								<Grid ColumnSpacing="12" RowSpacing="8">
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="120" />
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="120" />
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="120" />
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="120" />
+									</Grid.ColumnDefinitions>
+									
+									<TextBlock Text="模式" Grid.Column="0" VerticalAlignment="Center" />
+									<ComboBox Grid.Column="1" SelectedIndex="{Binding DifferenceXBarMode}">
+										<ComboBoxItem>自动计算</ComboBoxItem>
+										<ComboBoxItem>手动设置</ComboBoxItem>
+									</ComboBox>
+									
+									<TextBlock Text="CL" Grid.Column="2" VerticalAlignment="Center" Margin="10,0,0,0" />
+									<NumericUpDown Value="{Binding DifferenceXBarCL}" Grid.Column="3" 
+									               IsEnabled="{Binding IsDifferenceXBarManual}"
+									               Increment="0.01" FormatString="F4" />
+									
+									<TextBlock Text="UCL" Grid.Column="4" VerticalAlignment="Center" Margin="10,0,0,0" />
+									<NumericUpDown Value="{Binding DifferenceXBarUCL}" Grid.Column="5" 
+									               IsEnabled="{Binding IsDifferenceXBarManual}"
+									               Increment="0.01" FormatString="F4" />
+									
+									<TextBlock Text="LCL" Grid.Column="6" VerticalAlignment="Center" Margin="10,0,0,0" />
+									<NumericUpDown Value="{Binding DifferenceXBarLCL}" Grid.Column="7" 
+									               IsEnabled="{Binding IsDifferenceXBarManual}"
+									               Increment="0.01" FormatString="F4" />
+								</Grid>
+								
+								<!-- R图配置 -->
+								<TextBlock Text="R图控制限" FontWeight="SemiBold" FontSize="14" Margin="0,10,0,0" />
+								<Grid ColumnSpacing="12" RowSpacing="8">
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="120" />
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="120" />
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="120" />
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="120" />
+									</Grid.ColumnDefinitions>
+									
+									<TextBlock Text="模式" Grid.Column="0" VerticalAlignment="Center" />
+									<ComboBox Grid.Column="1" SelectedIndex="{Binding DifferenceRMode}">
+										<ComboBoxItem>自动计算</ComboBoxItem>
+										<ComboBoxItem>手动设置</ComboBoxItem>
+									</ComboBox>
+									
+									<TextBlock Text="CL" Grid.Column="2" VerticalAlignment="Center" Margin="10,0,0,0" />
+									<NumericUpDown Value="{Binding DifferenceRCL}" Grid.Column="3" 
+									               IsEnabled="{Binding IsDifferenceRManual}"
+									               Increment="0.01" FormatString="F4" />
+									
+									<TextBlock Text="UCL" Grid.Column="4" VerticalAlignment="Center" Margin="10,0,0,0" />
+									<NumericUpDown Value="{Binding DifferenceRUCL}" Grid.Column="5" 
+									               IsEnabled="{Binding IsDifferenceRManual}"
+									               Increment="0.01" FormatString="F4" />
+									
+									<TextBlock Text="LCL" Grid.Column="6" VerticalAlignment="Center" Margin="10,0,0,0" />
+									<NumericUpDown Value="{Binding DifferenceRLCL}" Grid.Column="7" 
+									               IsEnabled="{Binding IsDifferenceRManual}"
+									               Increment="0.01" FormatString="F4" />
+								</Grid>
+							</StackPanel>
+						</Border>
+						
+						<!-- 操作按钮 -->
+						<StackPanel Orientation="Horizontal" Spacing="10" Margin="0,10,0,0">
+							<Button Content="保存配置"
+							        Command="{Binding SaveConfigCommand}"
+							        Background="#0078D4"
+							        Foreground="White"
+							        Width="120"
+							        Height="36"
+							        CornerRadius="6" />
+							<Button Content="重置为默认值"
+							        Command="{Binding ResetSPCConfigCommand}"
+							        Background="#FF6B6B"
+							        Foreground="White"
+							        Width="140"
+							        Height="36"
+							        CornerRadius="6" />
+						</StackPanel>
+						
+					</StackPanel>
+				</ScrollViewer>
 			</TabItem>
 		</TabControl>
 	</Grid>

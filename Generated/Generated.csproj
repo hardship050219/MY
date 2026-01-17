@@ -21,4 +21,10 @@
 	  <PackageReference Include="Dock.Model.Mvvm" Version="11.3.0.2" />
 	</ItemGroup>
 
+	<!-- 排除 CommunityToolkit.Mvvm 生成的文件，避免与主项目冲突 -->
+	<ItemGroup>
+		<Compile Remove="CommunityToolkit.Mvvm.SourceGenerators\**\*.cs" />
+		<None Include="CommunityToolkit.Mvvm.SourceGenerators\**\*.cs" />
+	</ItemGroup>
+
 </Project>

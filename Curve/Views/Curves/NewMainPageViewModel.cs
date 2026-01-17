@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Messaging;
 using CurveCollect.APP.Models;
 using CurveCollect.APP.Serives;
 using INET.Tools;
@@ -161,24 +162,87 @@ public partial class NewMainPageViewModel : ViewModelBase
 	private string maximizedPlotTitle = "";
 
 	/// <summary>
+	/// 电阻控制限属性
+	/// </summary>
+	[ObservableProperty]
+	private double resistanceXBarCL = 0;
+
+	[ObservableProperty]
+	private double resistanceXBarUCL = 0;
+
+	[ObservableProperty]
+	private double resistanceXBarLCL = 0;
+
+	[ObservableProperty]
+	private double resistanceRCL = 0;
+
+	[ObservableProperty]
+	private double resistanceRUCL = 0;
+
+	[ObservableProperty]
+	private double resistanceRLCL = 0;
+
+	/// <summary>
+	/// 高度控制限属性
+	/// </summary>
+	[ObservableProperty]
+	private double heightXBarCL = 0;
+
+	[ObservableProperty]
+	private double heightXBarUCL = 0;
+
+	[ObservableProperty]
+	private double heightXBarLCL = 0;
+
+	[ObservableProperty]
+	private double heightRCL = 0;
+
+	[ObservableProperty]
+	private double heightRUCL = 0;
+
+	[ObservableProperty]
+	private double heightRLCL = 0;
+
+	/// <summary>
+	/// 差值控制限属性
+	/// </summary>
+	[ObservableProperty]
+	private double differenceXBarCL = 0;
+
+	[ObservableProperty]
+	private double differenceXBarUCL = 0;
+
+	[ObservableProperty]
+	private double differenceXBarLCL = 0;
+
+	[ObservableProperty]
+	private double differenceRCL = 0;
+
+	[ObservableProperty]
+	private double differenceRUCL = 0;
+
+	[ObservableProperty]
+	private double differenceRLCL = 0;
+
+	/// <summary>
 	/// 初始化所有图表
 	/// </summary>
 	private void InitializePlots()
 	{
-		// 电阻图表
-		ResistanceMeasurementPlot = new AvaPlot { Width = 400, Height = 200 };
-		ResistanceXBarPlot = new AvaPlot { Width = 400, Height = 200 };
-		ResistanceRPlot = new AvaPlot { Width = 400, Height = 200 };
+		// 电阻图表 - 使用自动尺寸以充分利用空间
+		ResistanceMeasurementPlot = new AvaPlot { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Stretch };
+		ResistanceXBarPlot = new AvaPlot { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Stretch };
+		ResistanceRPlot = new AvaPlot { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Stretch };
 
 		// 高度图表
-		HeightMeasurementPlot = new AvaPlot { Width = 400, Height = 200 };
-		HeightXBarPlot = new AvaPlot { Width = 400, Height = 200 };
-		HeightRPlot = new AvaPlot { Width = 400, Height = 200 };
+		HeightMeasurementPlot = new AvaPlot { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Stretch };
+		HeightXBarPlot = new AvaPlot { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Stretch };
+		HeightRPlot = new AvaPlot { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Stretch };
 
 		// 差值图表
-		DifferenceMeasurementPlot = new AvaPlot { Width = 400, Height = 200 };
-		DifferenceXBarPlot = new AvaPlot { Width = 400, Height = 200 };
-		DifferenceRPlot = new AvaPlot { Width = 400, Height = 200 };
+		DifferenceMeasurementPlot = new AvaPlot { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Stretch };
+		DifferenceXBarPlot = new AvaPlot { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Stretch };
+		DifferenceRPlot = new AvaPlot { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Stretch };
 
 		// 设置图表标题和标签
 		SetupPlotTitles();
@@ -191,56 +255,38 @@ public partial class NewMainPageViewModel : ViewModelBase
 	{
 		// 电阻测量值图
 		ResistanceMeasurementPlot.Plot.Title("电阻测量值图", size: 12);
-		ResistanceMeasurementPlot.Plot.XLabel("产品计数");
-		ResistanceMeasurementPlot.Plot.YLabel("电阻值(MΩ)");
 		ConfigurePlotFont(ResistanceMeasurementPlot);
 
 		// 电阻XBar图
 		ResistanceXBarPlot.Plot.Title("电阻XBar图", size: 12);
-		ResistanceXBarPlot.Plot.XLabel("样本组号");
-		ResistanceXBarPlot.Plot.YLabel("平均值(MΩ)");
 		ConfigurePlotFont(ResistanceXBarPlot);
 
 		// 电阻R图
 		ResistanceRPlot.Plot.Title("电阻R图", size: 12);
-		ResistanceRPlot.Plot.XLabel("样本组号");
-		ResistanceRPlot.Plot.YLabel("极差(MΩ)");
 		ConfigurePlotFont(ResistanceRPlot);
 
 		// 高度测量值图
 		HeightMeasurementPlot.Plot.Title("高度测量值图", size: 12);
-		HeightMeasurementPlot.Plot.XLabel("产品计数");
-		HeightMeasurementPlot.Plot.YLabel("高度值(mm)");
 		ConfigurePlotFont(HeightMeasurementPlot);
 
 		// 高度XBar图
 		HeightXBarPlot.Plot.Title("高度XBar图", size: 12);
-		HeightXBarPlot.Plot.XLabel("样本组号");
-		HeightXBarPlot.Plot.YLabel("平均值(mm)");
 		ConfigurePlotFont(HeightXBarPlot);
 
 		// 高度R图
 		HeightRPlot.Plot.Title("高度R图", size: 12);
-		HeightRPlot.Plot.XLabel("样本组号");
-		HeightRPlot.Plot.YLabel("极差(mm)");
 		ConfigurePlotFont(HeightRPlot);
 
 		// 差值测量值图
 		DifferenceMeasurementPlot.Plot.Title("差值测量值图", size: 12);
-		DifferenceMeasurementPlot.Plot.XLabel("产品计数");
-		DifferenceMeasurementPlot.Plot.YLabel("差值(mm)");
 		ConfigurePlotFont(DifferenceMeasurementPlot);
 
 		// 差值XBar图
 		DifferenceXBarPlot.Plot.Title("差值XBar图", size: 12);
-		DifferenceXBarPlot.Plot.XLabel("样本组号");
-		DifferenceXBarPlot.Plot.YLabel("平均值(mm)");
 		ConfigurePlotFont(DifferenceXBarPlot);
 
 		// 差值R图
 		DifferenceRPlot.Plot.Title("差值R图", size: 12);
-		DifferenceRPlot.Plot.XLabel("样本组号");
-		DifferenceRPlot.Plot.YLabel("极差(mm)");
 		ConfigurePlotFont(DifferenceRPlot);
 	}
 
@@ -312,7 +358,23 @@ public partial class NewMainPageViewModel : ViewModelBase
 		InitializePlots();
 		BindDataService();
 		
+		// 注册SPC配置变更消息
+		WeakReferenceMessenger.Default.Register<SPCConfigChangedMessage>(this, OnSPCConfigChanged);
+		
 		_logger?.Info("NewMainPageViewModel 初始化完成");
+	}
+
+	/// <summary>
+	/// 处理SPC配置变更消息
+	/// </summary>
+	private void OnSPCConfigChanged(object recipient, SPCConfigChangedMessage message)
+	{
+		_logger?.Info("收到SPC配置变更通知,刷新图表");
+		
+		// 通知TestDataCollectionService更新配置
+		_testDataService.UpdateSPCConfig(message.Config);
+		
+		// 图表会通过PropertyChanged事件自动刷新
 	}
 
 	/// <summary>
@@ -351,8 +413,8 @@ public partial class NewMainPageViewModel : ViewModelBase
 				DifferenceTestData = _testDataService.DifferenceTestData;
 				UpdateDifferenceMetrics();
 				UpdateDifferencePlots();
-				// 更新表格2数据(差值)
-				DifferenceTableData = new ObservableCollection<TestData>(_testDataService.DifferenceTestData);
+				// 更新表格2数据(差值)，按测试时间倒序排列（最新的在最上面）
+				DifferenceTableData = new ObservableCollection<TestData>(_testDataService.DifferenceTestData.OrderByDescending(x => x.TestTime));
 			}
 			else if (e.PropertyName == nameof(TestDataCollectionService.ResistanceSPCData))
 			{
@@ -385,7 +447,7 @@ public partial class NewMainPageViewModel : ViewModelBase
 				_logger?.Info($"所有测试数据更新，数量: {_testDataService.AllTestData.Count}");
 				// 更新所有表格数据
 				UpdateResistanceHeightTableData();
-				DifferenceTableData = new ObservableCollection<TestData>(_testDataService.DifferenceTestData);
+				DifferenceTableData = new ObservableCollection<TestData>(_testDataService.DifferenceTestData.OrderByDescending(x => x.TestTime));
 			}
 		};
 
@@ -403,7 +465,7 @@ public partial class NewMainPageViewModel : ViewModelBase
 		
 		// 初始化表格数据
 		UpdateResistanceHeightTableData();
-		DifferenceTableData = new ObservableCollection<TestData>(_testDataService.DifferenceTestData);
+		DifferenceTableData = new ObservableCollection<TestData>(_testDataService.DifferenceTestData.OrderByDescending(x => x.TestTime));
 		
 		_logger?.Info("数据服务绑定完成");
 	}
@@ -413,9 +475,11 @@ public partial class NewMainPageViewModel : ViewModelBase
 	/// </summary>
 	private void UpdateResistanceHeightTableData()
 	{
-		// 表格1显示所有有电阻或高度数据的记录
+		// 表格1显示所有有电阻或高度数据的记录，按测试时间倒序排列（最新的在最上面）
 		ResistanceHeightTableData = new ObservableCollection<TestData>(
-			_testDataService.AllTestData.Where(x => x.ResistanceResult > 0 || x.HeightResult > 0)
+			_testDataService.AllTestData
+				.Where(x => x.ResistanceResult > 0 || x.HeightResult > 0)
+				.OrderByDescending(x => x.TestTime)
 		);
 	}
 
@@ -504,6 +568,7 @@ public partial class NewMainPageViewModel : ViewModelBase
 			var xs = resistanceValues.Select(x => (double)x.Index).ToArray();
 			var ys = resistanceValues.Select(x => x.Value).ToArray();
 			ResistanceMeasurementPlot.Plot.Add.Scatter(xs, ys);
+			
 			_logger?.Debug($"电阻测量值图绘制完成，点数: {xs.Length}");
 
 			// 绘制XBar图
@@ -513,8 +578,12 @@ public partial class NewMainPageViewModel : ViewModelBase
 				var xbarYs = ResistanceXBarData.Select(x => x.XBar).ToArray();
 				ResistanceXBarPlot.Plot.Add.Scatter(xbarXs, xbarYs);
 
-				// 添加控制限线
+				// 添加控制限线并更新属性
 				var firstData = ResistanceXBarData.First();
+				ResistanceXBarCL = firstData.XBarCL;
+				ResistanceXBarUCL = firstData.XBarUCL;
+				ResistanceXBarLCL = firstData.XBarLCL;
+				
 				// CL - 绿色中心线
 				ResistanceXBarPlot.Plot.Add.HorizontalLine(firstData.XBarCL, color: ScottPlot.Color.FromHex("#00AA00"), width: 2, pattern: LinePattern.Solid);
 				// UCL - 红色上控制限
@@ -532,8 +601,12 @@ public partial class NewMainPageViewModel : ViewModelBase
 				var rYs = ResistanceRData.Select(x => x.Range).ToArray();
 				ResistanceRPlot.Plot.Add.Scatter(rXs, rYs);
 
-				// 添加控制限线
+				// 添加控制限线并更新属性
 				var firstData = ResistanceRData.First();
+				ResistanceRCL = firstData.RCL;
+				ResistanceRUCL = firstData.RUCL;
+				ResistanceRLCL = firstData.RLCL;
+				
 				// CL - 绿色中心线
 				ResistanceRPlot.Plot.Add.HorizontalLine(firstData.RCL, color: ScottPlot.Color.FromHex("#00AA00"), width: 2, pattern: LinePattern.Solid);
 				// UCL - 红色上控制限
@@ -543,6 +616,11 @@ public partial class NewMainPageViewModel : ViewModelBase
 
 				_logger?.Debug($"电阻R图绘制完成，组数: {rXs.Length}, CL={firstData.RCL:F4}, UCL={firstData.RUCL:F4}, LCL={firstData.RLCL:F4}");
 			}
+
+			// 自动缩放坐标轴
+			ResistanceMeasurementPlot.Plot.Axes.AutoScale();
+			ResistanceXBarPlot.Plot.Axes.AutoScale();
+			ResistanceRPlot.Plot.Axes.AutoScale();
 
 			ResistanceMeasurementPlot.Refresh();
 			ResistanceXBarPlot.Refresh();
@@ -584,8 +662,12 @@ public partial class NewMainPageViewModel : ViewModelBase
 				var xbarYs = HeightXBarData.Select(x => x.XBar).ToArray();
 				HeightXBarPlot.Plot.Add.Scatter(xbarXs, xbarYs);
 
-				// 添加控制限线
+				// 添加控制限线并更新属性
 				var firstData = HeightXBarData.First();
+				HeightXBarCL = firstData.XBarCL;
+				HeightXBarUCL = firstData.XBarUCL;
+				HeightXBarLCL = firstData.XBarLCL;
+				
 				// CL - 绿色中心线
 				HeightXBarPlot.Plot.Add.HorizontalLine(firstData.XBarCL, color: ScottPlot.Color.FromHex("#00AA00"), width: 2, pattern: LinePattern.Solid);
 				// UCL - 红色上控制限
@@ -601,8 +683,12 @@ public partial class NewMainPageViewModel : ViewModelBase
 				var rYs = HeightRData.Select(x => x.Range).ToArray();
 				HeightRPlot.Plot.Add.Scatter(rXs, rYs);
 
-				// 添加控制限线
+				// 添加控制限线并更新属性
 				var firstData = HeightRData.First();
+				HeightRCL = firstData.RCL;
+				HeightRUCL = firstData.RUCL;
+				HeightRLCL = firstData.RLCL;
+				
 				// CL - 绿色中心线
 				HeightRPlot.Plot.Add.HorizontalLine(firstData.RCL, color: ScottPlot.Color.FromHex("#00AA00"), width: 2, pattern: LinePattern.Solid);
 				// UCL - 红色上控制限
@@ -610,6 +696,11 @@ public partial class NewMainPageViewModel : ViewModelBase
 				// LCL - 红色下控制限
 				HeightRPlot.Plot.Add.HorizontalLine(firstData.RLCL, color: ScottPlot.Color.FromHex("#FF0000"), width: 2, pattern: LinePattern.Dashed);
 			}
+
+			// 自动缩放坐标轴
+			HeightMeasurementPlot.Plot.Axes.AutoScale();
+			HeightXBarPlot.Plot.Axes.AutoScale();
+			HeightRPlot.Plot.Axes.AutoScale();
 
 			HeightMeasurementPlot.Refresh();
 			HeightXBarPlot.Refresh();
@@ -650,8 +741,12 @@ public partial class NewMainPageViewModel : ViewModelBase
 				var xbarYs = DifferenceXBarData.Select(x => x.XBar).ToArray();
 				DifferenceXBarPlot.Plot.Add.Scatter(xbarXs, xbarYs);
 
-				// 添加控制限线
+				// 添加控制限线并更新属性
 				var firstData = DifferenceXBarData.First();
+				DifferenceXBarCL = firstData.XBarCL;
+				DifferenceXBarUCL = firstData.XBarUCL;
+				DifferenceXBarLCL = firstData.XBarLCL;
+				
 				// CL - 绿色中心线
 				DifferenceXBarPlot.Plot.Add.HorizontalLine(firstData.XBarCL, color: ScottPlot.Color.FromHex("#00AA00"), width: 2, pattern: LinePattern.Solid);
 				// UCL - 红色上控制限
@@ -667,8 +762,12 @@ public partial class NewMainPageViewModel : ViewModelBase
 				var rYs = DifferenceRData.Select(x => x.Range).ToArray();
 				DifferenceRPlot.Plot.Add.Scatter(rXs, rYs);
 
-				// 添加控制限线
+				// 添加控制限线并更新属性
 				var firstData = DifferenceRData.First();
+				DifferenceRCL = firstData.RCL;
+				DifferenceRUCL = firstData.RUCL;
+				DifferenceRLCL = firstData.RLCL;
+				
 				// CL - 绿色中心线
 				DifferenceRPlot.Plot.Add.HorizontalLine(firstData.RCL, color: ScottPlot.Color.FromHex("#00AA00"), width: 2, pattern: LinePattern.Solid);
 				// UCL - 红色上控制限
@@ -676,6 +775,11 @@ public partial class NewMainPageViewModel : ViewModelBase
 				// LCL - 红色下控制限
 				DifferenceRPlot.Plot.Add.HorizontalLine(firstData.RLCL, color: ScottPlot.Color.FromHex("#FF0000"), width: 2, pattern: LinePattern.Dashed);
 			}
+
+			// 自动缩放坐标轴
+			DifferenceMeasurementPlot.Plot.Axes.AutoScale();
+			DifferenceXBarPlot.Plot.Axes.AutoScale();
+			DifferenceRPlot.Plot.Axes.AutoScale();
 
 			DifferenceMeasurementPlot.Refresh();
 			DifferenceXBarPlot.Refresh();

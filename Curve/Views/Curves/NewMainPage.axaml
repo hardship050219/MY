@@ -26,10 +26,10 @@
         </Border>
 
         <!-- 正常视图 -->
-        <ScrollViewer Grid.Row="0" Name="NormalView">
-            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="*" Background="#F5F5F5">
+        <ScrollViewer Grid.Row="0" Name="NormalView" Padding="0">
+            <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" ColumnDefinitions="*,*,*" Background="#F5F5F5">
                 <!-- 控制栏：显示/隐藏开关 -->
-                <Border Grid.Row="0" BorderBrush="#CCCCCC" BorderThickness="0,0,0,1" Margin="5" Background="#FFFFFF">
+                <Border Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" BorderBrush="#CCCCCC" BorderThickness="0,0,0,1" Margin="0" Background="#FFFFFF">
                     <StackPanel Orientation="Horizontal" Margin="10,8" Spacing="15">
                         <TextBlock Text="显示/隐藏：" FontSize="14" FontWeight="Bold" Foreground="#333333" VerticalAlignment="Center"/>
                         <Button Content="{Binding IsResistanceRowVisible, StringFormat='电阻 {0}'}" 
@@ -44,113 +44,193 @@
                     </StackPanel>
                 </Border>
 
-                <!-- 第一行：电阻测试 -->
-                <Border Grid.Row="1" BorderBrush="#CCCCCC" BorderThickness="1"  IsVisible="{Binding IsResistanceRowVisible}">
-                    <Grid RowDefinitions="Auto,*" ColumnDefinitions="*">
-                        <!-- 标题 -->
-                        <TextBlock Grid.Row="0" Text="电阻测试数据" FontSize="14" FontWeight="Bold" Foreground="#333333" Margin="10,2"/>
+                <!-- 控制限值显示栏 -->
+                <Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" BorderBrush="#CCCCCC" BorderThickness="0,0,0,1" Margin="0" Background="#F9F9F9">
+                    <Grid ColumnDefinitions="*,*,*" Margin="10,8">
+                        <!-- 电阻控制限 -->
+                        <StackPanel Grid.Column="0" Orientation="Vertical" Spacing="5">
+                            <TextBlock Text="电阻控制限(MΩ)" FontSize="12" FontWeight="Bold" Foreground="#333333" HorizontalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" Spacing="15" HorizontalAlignment="Center">
+                                <StackPanel Orientation="Vertical" Spacing="2">
+                                    <TextBlock Text="XBar图" FontSize="10" FontWeight="Bold" Foreground="#666666" HorizontalAlignment="Center"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock Text="{Binding ResistanceXBarCL, StringFormat='CL: {0:F4}'}" FontSize="9" Foreground="#00AA00"/>
+                                        <TextBlock Text="{Binding ResistanceXBarUCL, StringFormat='UCL: {0:F4}'}" FontSize="9" Foreground="#FF0000"/>
+                                        <TextBlock Text="{Binding ResistanceXBarLCL, StringFormat='LCL: {0:F4}'}" FontSize="9" Foreground="#FF0000"/>
+                                    </StackPanel>
+                                </StackPanel>
+                                <StackPanel Orientation="Vertical" Spacing="2">
+                                    <TextBlock Text="R图" FontSize="10" FontWeight="Bold" Foreground="#666666" HorizontalAlignment="Center"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock Text="{Binding ResistanceRCL, StringFormat='CL: {0:F4}'}" FontSize="9" Foreground="#00AA00"/>
+                                        <TextBlock Text="{Binding ResistanceRUCL, StringFormat='UCL: {0:F4}'}" FontSize="9" Foreground="#FF0000"/>
+                                        <TextBlock Text="{Binding ResistanceRLCL, StringFormat='LCL: {0:F4}'}" FontSize="9" Foreground="#FF0000"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
                         
-                        <!-- 图表内容 -->
-                        <Grid Grid.Row="1" ColumnDefinitions="*,*,*" RowDefinitions="*">
-                            <!-- 01 电阻测试图 -->
-                            <Border Grid.Column="0" BorderBrush="#DDDDDD" BorderThickness="1" Margin="2">
-                                <Grid RowDefinitions="*" ColumnDefinitions="*">
-                                    <Button Grid.Row="0" Grid.Column="0" Content="⛶" Click="MaximizeResistanceMeasurement_Click" Background="Transparent" Foreground="#2196F3" Padding="0" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0" ZIndex="10"/>
-                                    <ContentControl Grid.Row="0" Grid.Column="0" Name="ResistanceMeasurementContainer" Margin="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
-                                </Grid>
-                            </Border>
-
-                            <!-- 02 电阻XBar图 -->
-                            <Border Grid.Column="1" BorderBrush="#DDDDDD" BorderThickness="1" Margin="2">
-                                <Grid RowDefinitions="*" ColumnDefinitions="*">
-                                    <Button Grid.Row="0" Grid.Column="0" Content="⛶" Click="MaximizeResistanceXBar_Click" Background="Transparent" Foreground="#2196F3" Padding="5,2" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,5,0" ZIndex="10"/>
-                                    <ContentControl Grid.Row="0" Grid.Column="0" Name="ResistanceXBarContainer" Margin="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
-                                </Grid>
-                            </Border>
-
-                            <!-- 03 电阻R图 -->
-                            <Border Grid.Column="2" BorderBrush="#DDDDDD" BorderThickness="1" Margin="2">
-                                <Grid RowDefinitions="*" ColumnDefinitions="*">
-                                    <Button Grid.Row="0" Grid.Column="0" Content="⛶" Click="MaximizeResistanceR_Click" Background="Transparent" Foreground="#2196F3" Padding="5,2" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,5,0" ZIndex="10"/>
-                                    <ContentControl Grid.Row="0" Grid.Column="0" Name="ResistanceRContainer" Margin="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
-                                </Grid>
-                            </Border>
-                        </Grid>
+                        <!-- 高度控制限 -->
+                        <StackPanel Grid.Column="1" Orientation="Vertical" Spacing="5">
+                            <TextBlock Text="高度控制限(mm)" FontSize="12" FontWeight="Bold" Foreground="#333333" HorizontalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" Spacing="15" HorizontalAlignment="Center">
+                                <StackPanel Orientation="Vertical" Spacing="2">
+                                    <TextBlock Text="XBar图" FontSize="10" FontWeight="Bold" Foreground="#666666" HorizontalAlignment="Center"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock Text="{Binding HeightXBarCL, StringFormat='CL: {0:F4}'}" FontSize="9" Foreground="#00AA00"/>
+                                        <TextBlock Text="{Binding HeightXBarUCL, StringFormat='UCL: {0:F4}'}" FontSize="9" Foreground="#FF0000"/>
+                                        <TextBlock Text="{Binding HeightXBarLCL, StringFormat='LCL: {0:F4}'}" FontSize="9" Foreground="#FF0000"/>
+                                    </StackPanel>
+                                </StackPanel>
+                                <StackPanel Orientation="Vertical" Spacing="2">
+                                    <TextBlock Text="R图" FontSize="10" FontWeight="Bold" Foreground="#666666" HorizontalAlignment="Center"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock Text="{Binding HeightRCL, StringFormat='CL: {0:F4}'}" FontSize="9" Foreground="#00AA00"/>
+                                        <TextBlock Text="{Binding HeightRUCL, StringFormat='UCL: {0:F4}'}" FontSize="9" Foreground="#FF0000"/>
+                                        <TextBlock Text="{Binding HeightRLCL, StringFormat='LCL: {0:F4}'}" FontSize="9" Foreground="#FF0000"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                        
+                        <!-- 差值控制限 -->
+                        <StackPanel Grid.Column="2" Orientation="Vertical" Spacing="5">
+                            <TextBlock Text="差值控制限(mm)" FontSize="12" FontWeight="Bold" Foreground="#333333" HorizontalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" Spacing="15" HorizontalAlignment="Center">
+                                <StackPanel Orientation="Vertical" Spacing="2">
+                                    <TextBlock Text="XBar图" FontSize="10" FontWeight="Bold" Foreground="#666666" HorizontalAlignment="Center"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock Text="{Binding DifferenceXBarCL, StringFormat='CL: {0:F4}'}" FontSize="9" Foreground="#00AA00"/>
+                                        <TextBlock Text="{Binding DifferenceXBarUCL, StringFormat='UCL: {0:F4}'}" FontSize="9" Foreground="#FF0000"/>
+                                        <TextBlock Text="{Binding DifferenceXBarLCL, StringFormat='LCL: {0:F4}'}" FontSize="9" Foreground="#FF0000"/>
+                                    </StackPanel>
+                                </StackPanel>
+                                <StackPanel Orientation="Vertical" Spacing="2">
+                                    <TextBlock Text="R图" FontSize="10" FontWeight="Bold" Foreground="#666666" HorizontalAlignment="Center"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock Text="{Binding DifferenceRCL, StringFormat='CL: {0:F4}'}" FontSize="9" Foreground="#00AA00"/>
+                                        <TextBlock Text="{Binding DifferenceRUCL, StringFormat='UCL: {0:F4}'}" FontSize="9" Foreground="#FF0000"/>
+                                        <TextBlock Text="{Binding DifferenceRLCL, StringFormat='LCL: {0:F4}'}" FontSize="9" Foreground="#FF0000"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
                     </Grid>
                 </Border>
 
-                <!-- 第二行：高度测试 -->
-                <Border Grid.Row="2" BorderBrush="#CCCCCC" BorderThickness="1" Margin="0" IsVisible="{Binding IsHeightRowVisible}">
-                    <Grid RowDefinitions="Auto,*" ColumnDefinitions="*">
-                        <!-- 标题 -->
-                        <TextBlock Grid.Row="0" Text="高度测试数据" FontSize="14" FontWeight="Bold" Foreground="#333333" Margin="10,2"/>
-                        
-                        <!-- 图表内容 -->
-                        <Grid Grid.Row="1" ColumnDefinitions="*,*,*" RowDefinitions="*">
-                            <!-- 01 高度测量值图 -->
-                            <Border Grid.Column="0" BorderBrush="#DDDDDD" BorderThickness="1" Margin="2">
-                                <Grid RowDefinitions="*" ColumnDefinitions="*">
-                                    <Button Grid.Row="0" Grid.Column="0" Content="⛶" Click="MaximizeHeightMeasurement_Click" Background="Transparent" Foreground="#2196F3" Padding="5,2" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,5,0" ZIndex="10"/>
-                                    <ContentControl Grid.Row="0" Grid.Column="0" Name="HeightMeasurementContainer" Margin="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
-                                </Grid>
-                            </Border>
+                <!-- 第一列标题：电阻测试 -->
+                <Border Grid.Row="2" Grid.Column="0" Background="#FFFFFF" BorderBrush="#CCCCCC" BorderThickness="0,0,1,1" Padding="10,8,10,5">
+                    <TextBlock Text="电阻测试数据" FontSize="14" FontWeight="Bold" Foreground="#333333" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                </Border>
+                
+                <!-- 第二列标题：高度测试 -->
+                <Border Grid.Row="2" Grid.Column="1" Background="#FFFFFF" BorderBrush="#CCCCCC" BorderThickness="0,0,1,1" Padding="10,8,10,5">
+                    <TextBlock Text="高度测试数据" FontSize="14" FontWeight="Bold" Foreground="#333333" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                </Border>
+                
+                <!-- 第三列标题：差值测试 -->
+                <Border Grid.Row="2" Grid.Column="2" Background="#FFFFFF" BorderBrush="#CCCCCC" BorderThickness="0,0,0,1" Padding="10,8,10,5">
+                    <TextBlock Text="差值测试数据" FontSize="14" FontWeight="Bold" Foreground="#333333" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                </Border>
 
-                            <!-- 02 高度XBar图 -->
-                            <Border Grid.Column="1" BorderBrush="#DDDDDD" BorderThickness="1" Margin="2">
-                                <Grid RowDefinitions="*" ColumnDefinitions="*">
-                                    <Button Grid.Row="0" Grid.Column="0" Content="⛶" Click="MaximizeHeightXBar_Click" Background="Transparent" Foreground="#2196F3" Padding="5,2" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,5,0" ZIndex="10"/>
-                                    <ContentControl Grid.Row="0" Grid.Column="0" Name="HeightXBarContainer" Margin="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
-                                </Grid>
-                            </Border>
+                <!-- 第一列：电阻测试图表容器 -->
+                <Border Grid.Row="3" Grid.Column="0" BorderBrush="#CCCCCC" BorderThickness="1" Margin="0" IsVisible="{Binding IsResistanceRowVisible}">
+                    <Grid RowDefinitions="*,*,*" ColumnDefinitions="*" MinHeight="300">
+                        <!-- 01 电阻测试图 -->
+                        <Border Grid.Row="0" BorderBrush="#DDDDDD" BorderThickness="1" Margin="1" Padding="0">
+                            <Grid RowDefinitions="*" ColumnDefinitions="*">
+                                <Button Grid.Row="0" Grid.Column="0" Content="⛶" Click="MaximizeResistanceMeasurement_Click" Background="Transparent" Foreground="#2196F3" Padding="0" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0" ZIndex="10"/>
+                                <ContentControl Grid.Row="0" Grid.Column="0" Name="ResistanceMeasurementContainer" Margin="0,0,0,0" Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="电阻值(MΩ)" FontSize="11" Foreground="#333333" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="37,25,0,0" ZIndex="5" Background="Transparent"/>
+                            </Grid>
+                        </Border>
 
-                            <!-- 03 高度R图 -->
-                            <Border Grid.Column="2" BorderBrush="#DDDDDD" BorderThickness="1" Margin="2">
-                                <Grid RowDefinitions="*" ColumnDefinitions="*">
-                                    <Button Grid.Row="0" Grid.Column="0" Content="⛶" Click="MaximizeHeightR_Click" Background="Transparent" Foreground="#2196F3" Padding="5,2" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,5,0" ZIndex="10"/>
-                                    <ContentControl Grid.Row="0" Grid.Column="0" Name="HeightRContainer" Margin="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
-                                </Grid>
-                            </Border>
-                        </Grid>
+                        <!-- 02 电阻XBar图 -->
+                        <Border Grid.Row="1" BorderBrush="#DDDDDD" BorderThickness="1" Margin="1" Padding="0">
+                            <Grid RowDefinitions="*" ColumnDefinitions="*">
+                                <Button Grid.Row="0" Grid.Column="0" Content="⛶" Click="MaximizeResistanceXBar_Click" Background="Transparent" Foreground="#2196F3" Padding="5,2" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,5,0" ZIndex="10"/>
+                                <ContentControl Grid.Row="0" Grid.Column="0" Name="ResistanceXBarContainer" Margin="0,0,0,0" Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="平均值(mm)" FontSize="11" Foreground="#333333" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="37,25,0,0" ZIndex="5" Background="Transparent"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- 03 电阻R图 -->
+                        <Border Grid.Row="2" BorderBrush="#DDDDDD" BorderThickness="1" Margin="1" Padding="0">
+                            <Grid RowDefinitions="*" ColumnDefinitions="*">
+                                <Button Grid.Row="0" Grid.Column="0" Content="⛶" Click="MaximizeResistanceR_Click" Background="Transparent" Foreground="#2196F3" Padding="5,2" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,5,0" ZIndex="10"/>
+                                <ContentControl Grid.Row="0" Grid.Column="0" Name="ResistanceRContainer" Margin="0,0,0,0" Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="极差(mm)" FontSize="11" Foreground="#333333" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="37,25,0,0" ZIndex="5" Background="Transparent"/>
+                            </Grid>
+                        </Border>
                     </Grid>
                 </Border>
 
-                <!-- 第三行：差值测试 -->
-                <Border Grid.Row="3" BorderBrush="#CCCCCC" BorderThickness="1" Margin="0" IsVisible="{Binding IsDifferenceRowVisible}">
-                    <Grid RowDefinitions="Auto,*" ColumnDefinitions="*">
-                        <!-- 标题 -->
-                        <TextBlock Grid.Row="0" Text="差值测试数据" FontSize="14" FontWeight="Bold" Foreground="#333333" Margin="10,2"/>
-                        
-                        <!-- 图表内容 -->
-                        <Grid Grid.Row="1" ColumnDefinitions="*,*,*" RowDefinitions="*">
-                            <!-- 01 差值测量值图 -->
-                            <Border Grid.Column="0" BorderBrush="#DDDDDD" BorderThickness="1" Margin="2">
-                                <Grid RowDefinitions="*" ColumnDefinitions="*">
-                                    <Button Grid.Row="0" Grid.Column="0" Content="⛶" Click="MaximizeDifferenceMeasurement_Click" Background="Transparent" Foreground="#2196F3" Padding="5,2" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,5,0" ZIndex="10"/>
-                                    <ContentControl Grid.Row="0" Grid.Column="0" Name="DifferenceMeasurementContainer" Margin="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
-                                </Grid>
-                            </Border>
+                <!-- 第二列：高度测试图表容器 -->
+                <Border Grid.Row="3" Grid.Column="1" BorderBrush="#CCCCCC" BorderThickness="1" Margin="0" IsVisible="{Binding IsHeightRowVisible}">
+                    <Grid RowDefinitions="*,*,*" ColumnDefinitions="*" MinHeight="300">
+                        <!-- 01 高度测量值图 -->
+                        <Border Grid.Row="0" BorderBrush="#DDDDDD" BorderThickness="1" Margin="1" Padding="0">
+                            <Grid RowDefinitions="*" ColumnDefinitions="*">
+                                <Button Grid.Row="0" Grid.Column="0" Content="⛶" Click="MaximizeHeightMeasurement_Click" Background="Transparent" Foreground="#2196F3" Padding="5,2" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,5,0" ZIndex="10"/>
+                                <ContentControl Grid.Row="0" Grid.Column="0" Name="HeightMeasurementContainer" Margin="0,0,0,0" Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="高度值(mm)" FontSize="11" Foreground="#333333" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="37,25,0,0" ZIndex="5" Background="Transparent"/>
+                            </Grid>
+                        </Border>
 
-                            <!-- 02 差值XBar图 -->
-                            <Border Grid.Column="1" BorderBrush="#DDDDDD" BorderThickness="1" Margin="2">
-                                <Grid RowDefinitions="*" ColumnDefinitions="*">
-                                    <Button Grid.Row="0" Grid.Column="0" Content="⛶" Click="MaximizeDifferenceXBar_Click" Background="Transparent" Foreground="#2196F3" Padding="5,2" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,5,0" ZIndex="10"/>
-                                    <ContentControl Grid.Row="0" Grid.Column="0" Name="DifferenceXBarContainer" Margin="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
-                                </Grid>
-                            </Border>
+                        <!-- 02 高度XBar图 -->
+                        <Border Grid.Row="1" BorderBrush="#DDDDDD" BorderThickness="1" Margin="1" Padding="0">
+                            <Grid RowDefinitions="*" ColumnDefinitions="*">
+                                <Button Grid.Row="0" Grid.Column="0" Content="⛶" Click="MaximizeHeightXBar_Click" Background="Transparent" Foreground="#2196F3" Padding="5,2" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,5,0" ZIndex="10"/>
+                                <ContentControl Grid.Row="0" Grid.Column="0" Name="HeightXBarContainer" Margin="0,0,0,0" Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="平均值(mm)" FontSize="11" Foreground="#333333" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="37,25,0,0" ZIndex="5" Background="Transparent"/>
+                            </Grid>
+                        </Border>
 
-                            <!-- 03 差值R图 -->
-                            <Border Grid.Column="2" BorderBrush="#DDDDDD" BorderThickness="1" Margin="2">
-                                <Grid RowDefinitions="*" ColumnDefinitions="*">
-                                    <Button Grid.Row="0" Grid.Column="0" Content="⛶" Click="MaximizeDifferenceR_Click" Background="Transparent" Foreground="#2196F3" Padding="5,2" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,5,0" ZIndex="10"/>
-                                    <ContentControl Grid.Row="0" Grid.Column="0" Name="DifferenceRContainer" Margin="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
-                                </Grid>
-                            </Border>
-                        </Grid>
+                        <!-- 03 高度R图 -->
+                        <Border Grid.Row="2" BorderBrush="#DDDDDD" BorderThickness="1" Margin="1" Padding="0">
+                            <Grid RowDefinitions="*" ColumnDefinitions="*">
+                                <Button Grid.Row="0" Grid.Column="0" Content="⛶" Click="MaximizeHeightR_Click" Background="Transparent" Foreground="#2196F3" Padding="5,2" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,5,0" ZIndex="10"/>
+                                <ContentControl Grid.Row="0" Grid.Column="0" Name="HeightRContainer" Margin="0,0,0,0" Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="极差(mm)" FontSize="11" Foreground="#333333" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="37,25,0,0" ZIndex="5" Background="Transparent"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- 第三列：差值测试图表容器 -->
+                <Border Grid.Row="3" Grid.Column="2" BorderBrush="#CCCCCC" BorderThickness="1" Margin="0" IsVisible="{Binding IsDifferenceRowVisible}">
+                    <Grid RowDefinitions="*,*,*" ColumnDefinitions="*">
+                        <!-- 01 差值测量值图 -->
+                        <Border Grid.Row="0" BorderBrush="#DDDDDD" BorderThickness="1" Margin="1" Padding="0">
+                            <Grid RowDefinitions="*" ColumnDefinitions="*">
+                                <Button Grid.Row="0" Grid.Column="0" Content="⛶" Click="MaximizeDifferenceMeasurement_Click" Background="Transparent" Foreground="#2196F3" Padding="5,2" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,5,0" ZIndex="10"/>
+                                <ContentControl Grid.Row="0" Grid.Column="0" Name="DifferenceMeasurementContainer" Margin="0,0,0,0" Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="差值(mm)" FontSize="11" Foreground="#333333" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="37,25,0,0" ZIndex="5" Background="Transparent"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- 02 差值XBar图 -->
+                        <Border Grid.Row="1" BorderBrush="#DDDDDD" BorderThickness="1" Margin="1" Padding="0">
+                            <Grid RowDefinitions="*" ColumnDefinitions="*">
+                                <Button Grid.Row="0" Grid.Column="0" Content="⛶" Click="MaximizeDifferenceXBar_Click" Background="Transparent" Foreground="#2196F3" Padding="5,2" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,5,0" ZIndex="10"/>
+                                <ContentControl Grid.Row="0" Grid.Column="0" Name="DifferenceXBarContainer" Margin="0,0,0,0" Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="平均值(mm)" FontSize="11" Foreground="#333333" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="37,25,0,0" ZIndex="5" Background="Transparent"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- 03 差值R图 -->
+                        <Border Grid.Row="2" BorderBrush="#DDDDDD" BorderThickness="1" Margin="1" Padding="0">
+                            <Grid RowDefinitions="*" ColumnDefinitions="*">
+                                <Button Grid.Row="0" Grid.Column="0" Content="⛶" Click="MaximizeDifferenceR_Click" Background="Transparent" Foreground="#2196F3" Padding="5,2" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,5,0" ZIndex="10"/>
+                                <ContentControl Grid.Row="0" Grid.Column="0" Name="DifferenceRContainer" Margin="0,0,0,0" Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="极差(mm)" FontSize="11" Foreground="#333333" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="37,25,0,0" ZIndex="5" Background="Transparent"/>
+                            </Grid>
+                        </Border>
                     </Grid>
                 </Border>
 
                 <!-- 第四行：数据表格 -->
-                <Border Grid.Row="4" BorderBrush="#CCCCCC" BorderThickness="1" Margin="0">
+                <Border Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3" BorderBrush="#CCCCCC" BorderThickness="1" Margin="0">
                     <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,*">
                         <!-- 标题 -->
                         <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" 
@@ -158,35 +238,37 @@
                                    Foreground="#333333" Margin="10,2"/>
                         
                         <!-- 表格1：电阻和高度 -->
-                        <Border Grid.Row="1" Grid.Column="0" BorderBrush="#DDDDDD" BorderThickness="1" Margin="2">
-                            <StackPanel Orientation="Vertical" Margin="5">
+                        <Border Grid.Row="1" Grid.Column="0" BorderBrush="#888888" BorderThickness="1" Margin="1">
+                            <StackPanel Orientation="Vertical" Margin="2">
                                 <TextBlock Text="表格1：电阻和高度测试结果" FontSize="11" FontWeight="Bold" Margin="0,0,0,3"/>
                                 <DataGrid ItemsSource="{Binding ResistanceHeightTableData}" 
-                                          AutoGenerateColumns="False" Height="100" Margin="0,3">
+                                          AutoGenerateColumns="False" Height="100" Margin="0,3"
+                                          GridLinesVisibility="All" HeadersVisibility="Column">
                                     <DataGrid.Columns>
-                                        <DataGridTextColumn Header="产品序号" Binding="{Binding ProductNumber}" Width="60"/>
-                                        <DataGridTextColumn Header="产品型号" Binding="{Binding ProductModel}" Width="80"/>
-                                        <DataGridTextColumn Header="电阻(MΩ)" Binding="{Binding ResistanceValue, StringFormat=F4}" Width="80"/>
-                                        <DataGridTextColumn Header="高度(mm)" Binding="{Binding HeightValue, StringFormat=F4}" Width="80"/>
-                                        <DataGridTextColumn Header="测试结果" Binding="{Binding ResultText}" Width="60"/>
-                                        <DataGridTextColumn Header="测试时间" Binding="{Binding TestTime, StringFormat=yyyy-MM-dd HH:mm:ss}" Width="120"/>
+                                        <DataGridTextColumn Header="序号" Binding="{Binding ProductNumber}" Width="90"/>
+                                        <DataGridTextColumn Header="型号" Binding="{Binding ProductModel}" Width="160"/>
+                                        <DataGridTextColumn Header="电阻(MΩ)" Binding="{Binding ResistanceValue, StringFormat=F4}" Width="120"/>
+                                        <DataGridTextColumn Header="高度(mm)" Binding="{Binding HeightValue, StringFormat=F4}" Width="120"/>
+                                        <DataGridTextColumn Header="测试结果" Binding="{Binding ResultText}" Width="100"/>
+                                        <DataGridTextColumn Header="测试时间" Binding="{Binding TestTime, StringFormat=yyyy-MM-dd HH:mm:ss}" Width="180"/>
                                     </DataGrid.Columns>
                                 </DataGrid>
                             </StackPanel>
                         </Border>
 
                         <!-- 表格2：差值 -->
-                        <Border Grid.Row="1" Grid.Column="1" BorderBrush="#DDDDDD" BorderThickness="1" Margin="2">
-                            <StackPanel Orientation="Vertical" Margin="5">
+                        <Border Grid.Row="1" Grid.Column="1" BorderBrush="#888888" BorderThickness="1" Margin="1">
+                            <StackPanel Orientation="Vertical" Margin="2">
                                 <TextBlock Text="表格2：差值测试结果" FontSize="11" FontWeight="Bold" Margin="0,0,0,3"/>
                                 <DataGrid ItemsSource="{Binding DifferenceTableData}" 
-                                          AutoGenerateColumns="False" Height="100" Margin="0,3">
+                                          AutoGenerateColumns="False" Height="100" Margin="0,3"
+                                          GridLinesVisibility="All" HeadersVisibility="Column">
                                     <DataGrid.Columns>
-                                        <DataGridTextColumn Header="产品序号" Binding="{Binding ProductNumber}" Width="60"/>
-                                        <DataGridTextColumn Header="产品型号" Binding="{Binding ProductModel}" Width="80"/>
-                                        <DataGridTextColumn Header="差值(mm)" Binding="{Binding DifferenceValue, StringFormat=F4}" Width="80"/>
-                                        <DataGridTextColumn Header="测试结果" Binding="{Binding ResultText}" Width="60"/>
-                                        <DataGridTextColumn Header="测试时间" Binding="{Binding TestTime, StringFormat=yyyy-MM-dd HH:mm:ss}" Width="120"/>
+                                        <DataGridTextColumn Header="序号" Binding="{Binding ProductNumber}" Width="90"/>
+                                        <DataGridTextColumn Header="型号" Binding="{Binding ProductModel}" Width="160"/>
+                                        <DataGridTextColumn Header="差值(mm)" Binding="{Binding DifferenceValue, StringFormat=F4}" Width="120"/>
+                                        <DataGridTextColumn Header="测试结果" Binding="{Binding ResultText}" Width="100"/>
+                                        <DataGridTextColumn Header="测试时间" Binding="{Binding TestTime, StringFormat=yyyy-MM-dd HH:mm:ss}" Width="180"/>
                                     </DataGrid.Columns>
                                 </DataGrid>
                             </StackPanel>

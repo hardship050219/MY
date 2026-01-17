@@ -232,8 +232,9 @@ public class ResistanceCollectionService : IResistanceCollectionService
 				return Result.Err<double>($"解析数据失败: 无效的数值格式");
 			}
 
+			_logger?.Info($"转化值为{ohmValue}");
 			// 将Ω转换为MΩ
-			double megaOhmValue = ohmValue / 1_000_000;
+			double megaOhmValue = ohmValue * 1_000;
 
 			// 更新状态
 			_lastResistanceValue = megaOhmValue;

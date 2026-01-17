@@ -214,9 +214,9 @@ public partial class NewMainPage : UserControl
 			// 从最大化容器中移除
 			_maximizedPlotContainer.Children.Remove(_currentMaximizedPlot);
 			
-			// 恢复图表大小
-			_currentMaximizedPlot.Width = 400;
-			_currentMaximizedPlot.Height = 200;
+			// 恢复图表大小 - 使用自动大小以充分利用空间
+			_currentMaximizedPlot.Width = double.NaN;
+			_currentMaximizedPlot.Height = double.NaN;
 			_currentMaximizedPlot.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch;
 			_currentMaximizedPlot.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Stretch;
 			
